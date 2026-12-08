@@ -1,0 +1,52 @@
+========================================================================
+STATISTICHE DEI GIOCATORI, STAGIONE 2015-16
+========================================================================
+Eventi: 568,333   partite: 1,230   giocatori: 476
+Sostituzioni in cui PLAYER2 e' chi entra (nome prima di "FOR"): 99.9%
+
+--- Minuti ricostruiti dalle sostituzioni ---
+Periodi-squadra: 10,018; con 5 titolari del periodo trovati: 99.8%; meno di 5: 0.09%; piu' di 5: 0.07%
+Uscite di giocatori che non risultavano in campo: 2; ingressi di giocatori gia' in campo: 7
+Minuti di squadra per partita meno 5 x durata (atteso 0), su 2,460 squadre-partita:
+   esattamente 0 (entro 0,1 min): 99.1%;  entro 1 min: 99.2%;  entro 12 min (un giocatore per un quarto): 99.9%
+   mediana +0.00, 1-esimo percentile +0.0, 99-esimo +0.0
+
+--- Aggancio con all_seasons.csv ---
+Giocatori Kaggle 2015-16 non agganciati: 0
+Giocatori del play-by-play agganciati: 476 su 476; minuti coperti: 100.00%
+
+--- Controllo: play-by-play contro Kaggle (giocatori agganciati) ---
+   statistica           diff. mediana  entro tolleranza  95-esimo perc.   massima
+   partite giocate               0.00            99.6%            0.00      2.00
+   punti a partita               0.03            90.5%            0.23      0.87
+   rimbalzi a partita            0.02            99.8%            0.05      0.67
+   assist a partita              0.02           100.0%            0.05      0.05
+   (tolleranza: 1 partita; 0,15 a partita per punti, rimbalzi, assist: Kaggle arrotonda a 0,1)
+
+--- Giocatori dei nostri tiri ---
+   tiratori: tiri con il giocatore nelle statistiche 100.0%; con almeno 300 minuti in stagione 99.1%; con almeno 500 97.4%
+   difensori piu' vicini: tiri con il giocatore nelle statistiche 100.0%; con almeno 300 minuti in stagione 98.6%; con almeno 500 96.3%
+
+--- Valori piu' alti e piu' bassi, giocatori con almeno 1000 minuti (274) ---
+   ast36       piu' alti: Rajon Rondo 11.91, Chris Paul 10.98, Russell Westbrook 10.92
+               piu' bassi: Hassan Whiteside 0.49, Bismack Biyombo 0.58
+   blk36       piu' alti: Hassan Whiteside 4.56, Andrew Bogut 2.83, Bismack Biyombo 2.65
+               piu' bassi: Evan Fournier 0.03, Marco Belinelli 0.04
+   stl36       piu' alti: Ricky Rubio 2.51, Tony Allen 2.44, Mario Chalmers 2.31
+               piu' bassi: Meyers Leonard 0.22, Robin Lopez 0.26
+   oreb36      piu' alti: Andre Drummond 5.33, Enes Kanter 5.21, Kenneth Faried 4.99
+               piu' bassi: JJ Redick 0.17, Kyle Korver 0.21
+   three_rate  piu' alti: Anthony Tolliver 0.82, Joe Ingles 0.72, Jason Terry 0.69
+               piu' bassi: Steven Adams 0.00, Rudy Gobert 0.00
+   rim_rate    piu' alti: Omer Asik 0.90, DeAndre Jordan 0.89, Rudy Gobert 0.86
+               piu' bassi: Nick Young 0.04, Kyle Korver 0.06
+   ft_rate     piu' alti: DeAndre Jordan 1.22, Rudy Gobert 0.80, Dwight Howard 0.79
+               piu' bassi: Kyle Korver 0.05, Rashad Vaughn 0.05
+   usg_pct     piu' alti: DeMarcus Cousins 0.35, James Harden 0.33, Stephen Curry 0.32
+               piu' bassi: Tayshaun Prince 0.08, Alonzo Gee 0.09
+   height_cm   piu' alti: Kristaps Porzingis 220.98, Roy Hibbert 218.44, Spencer Hawes 215.90
+               piu' bassi: Isaiah Thomas 175.26, Ty Lawson 180.34
+
+Distribuzione dei minuti in stagione: >= 1: 476, >= 100: 433, >= 300: 391, >= 500: 350, >= 1000: 274, >= 2000: 117
+
+Scritto data/processed/player_stats.csv: 476 giocatori, 49 colonne

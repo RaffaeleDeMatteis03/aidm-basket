@@ -1,0 +1,94 @@
+================================================================
+ABILITA' AL TIRO DEI GIOCATORI (stagione 2015-16)
+================================================================
+Partite nel play-by-play: 1,230   giocatori: 475
+
+Tiri da 2 (tutti): 148,808 tentati, media della lega 0.491
+  differenza vera tra giocatori (dev. standard): 0.042  (stimata su 348 giocatori con almeno 100 tiri)
+  m = 139 tiri 'medi' aggiunti a ogni giocatore
+  percentuale corretta, giocatori con almeno 200 tiri: da 0.398 a 0.658
+  esempi (id giocatore, tentati, % osservata, % corretta):
+      201599    507  0.704  0.658
+        2730    594  0.626  0.601
+      101161    383  0.624  0.589
+        2755    283  0.378  0.415
+      203477    237  0.354  0.405
+     1626144    673  0.379  0.398
+
+Tiri da 3: 59,241 tentati, media della lega 0.354
+  differenza vera tra giocatori (dev. standard): 0.028  (stimata su 213 giocatori con almeno 100 tiri)
+  m = 281 tiri 'medi' aggiunti a ogni giocatore
+  percentuale corretta, giocatori con almeno 200 tiri: da 0.307 a 0.430
+  esempi (id giocatore, tentati, % osservata, % corretta):
+      201939    886  0.454  0.430
+      200755    421  0.475  0.426
+      202691    650  0.425  0.403
+      201147    224  0.272  0.318
+         977    467  0.285  0.311
+      203935    241  0.253  0.307
+
+Tiri da 2 al ferro: 65,646 tentati, media della lega 0.610
+  differenza vera tra giocatori (dev. standard): 0.052  (stimata su 244 giocatori con almeno 100 tiri)
+  m = 87 tiri 'medi' aggiunti a ogni giocatore
+  percentuale corretta, giocatori con almeno 200 tiri: da 0.497 a 0.733
+  esempi (id giocatore, tentati, % osservata, % corretta):
+      202355    358  0.763  0.733
+      201599    452  0.754  0.731
+        2730    416  0.733  0.712
+      201583    228  0.500  0.530
+      201565    351  0.490  0.514
+     1626144    281  0.463  0.497
+
+Tiri da 2 non al ferro: 83,162 tentati, media della lega 0.398
+  differenza vera tra giocatori (dev. standard): 0.039  (stimata su 269 giocatori con almeno 100 tiri)
+  m = 158 tiri 'medi' aggiunti a ogni giocatore
+  percentuale corretta, giocatori con almeno 200 tiri: da 0.321 a 0.473
+  esempi (id giocatore, tentati, % osservata, % corretta):
+      201142    594  0.493  0.473
+      202696    773  0.476  0.463
+     1626157    646  0.477  0.461
+      203458    323  0.310  0.339
+      203944    371  0.302  0.331
+      203457    250  0.272  0.321
+
+Quota dei tiri da 2 che sono al ferro: 44.1%
+
+Zona al ferro per i tiri ipotetici: 11,317 tiri da 2 del campione agganciati
+   distanza dal canestro al rilascio (tracking), mediana: al ferro 2.6 ft, altri tiri da 2 14.7 ft
+   soglia (ft) -> quota di tiri classificati come il play-by-play: 2: 0.716, 3: 0.811, 4: 0.883, 5: 0.905, 6: 0.904, 7: 0.887, 8: 0.860, 9: 0.834, 10: 0.809
+   soglia scelta: 5.5 ft (accordo 90.6%)
+
+Scritti data\processed\player_shooting.csv, data\processed\player_game_shooting.csv, data\processed\player_skill_prior.json
+
+Controllo sui tiri del campione: tiratori divisi in 5 gruppi per abilita' nella zona del tiro (shooter_p_zone)
+
+Zona da 2 al ferro:
+                tiri  abilita  segnati
+shooter_p_zone                        
+(0.488, 0.575]   984    0.552    0.574
+(0.575, 0.595]   985    0.585    0.536
+(0.595, 0.619]   981    0.607    0.570
+(0.619, 0.647]   981    0.632    0.624
+(0.647, 0.736]   982    0.674    0.660
+
+Zona da 2 non al ferro:
+                tiri  abilita  segnati
+shooter_p_zone                        
+(0.307, 0.378]  1281    0.361    0.360
+(0.378, 0.395]  1284    0.387    0.363
+(0.395, 0.41]   1281    0.402    0.409
+(0.41, 0.429]   1279    0.419    0.446
+(0.429, 0.476]  1279    0.444    0.443
+
+Zona da 3:
+                tiri  abilita  segnati
+shooter_p_zone                        
+(0.305, 0.341]   889    0.332    0.341
+(0.341, 0.351]   882    0.346    0.340
+(0.351, 0.359]   882    0.356    0.353
+(0.359, 0.371]   889    0.366    0.363
+(0.371, 0.431]   877    0.387    0.399
+
+Con o senza la partita valutata (shooter_p_zone, tiri del campione):
+   differenza media (con - senza): tiri segnati +0.13, tiri sbagliati -0.09 punti percentuali
+   (con la partita, chi segna riceve una percentuale un po' piu' alta proprio per quei tiri: e' la fuga di informazione evitata)

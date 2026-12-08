@@ -1,0 +1,60 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  partite: 100  stati di attesa: 205,893  celle: 25 secondi x 12 cluster
+Variabili aggiunte (skill): hnd_p3, mates_p3_mean, mates_p3_max, hnd_ast, mates_ast_max
+Attaccanti senza statistiche di tiro (media su 5): 0.00
+
+Distribuzione delle variabili (stati di attesa):
+                mean    std    10%    50%    90%
+hnd_p3         0.353  0.018  0.333  0.351  0.375
+mates_p3_mean  0.353  0.008  0.343  0.352  0.363
+mates_p3_max   0.370  0.016  0.354  0.368  0.388
+hnd_ast        0.209  0.102  0.077  0.205  0.344
+mates_ast_max  0.232  0.079  0.128  0.222  0.341
+
+Correlazioni tra le variabili:
+               hnd_p3  mates_p3_mean  mates_p3_max  hnd_ast  mates_ast_max
+hnd_p3           1.00           0.11          0.15    -0.01           0.06
+mates_p3_mean    0.11           1.00          0.83     0.06           0.10
+mates_p3_max     0.15           0.83          1.00     0.10           0.10
+hnd_ast         -0.01           0.06          0.10     1.00          -0.49
+mates_ast_max    0.06           0.10          0.10    -0.49           1.00
+
+Residuo (punti reali - C_oss) negli stati di attesa: media +0.0053, errore quadratico 1.0800
+(modelli stimati in 0.6 min)
+
+========================================================================
+2. Le variabili (skill) prevedono l'errore delle celle? (partite escluse)
+========================================================================
+Errore quadratico del residuo senza correzioni: 1.07998
+         errore base  errore con le variabili  differenza     IC lo     IC hi  differenza (% errore)  semi-ampiezza IC
+modello                                                                                                               
+lineare     1.079614                 1.078901   -0.000713 -0.001899  0.000299              -0.066015          0.001099
+alberi      1.079618                 1.081853    0.002234  0.000596  0.003973               0.206941          0.001689
+
+Regola: le variabili (skill) contengono informazione utile solo se l'intervallo della differenza
+(modello lineare) e' tutto sotto 0 -> NO
+
+========================================================================
+3. Potenza: servirebbero piu' partite?
+========================================================================
+Partite: 100. Semi-ampiezza attuale dell'intervallo: 0.001099
+  con 2 volte le partite (200): circa 0.000777
+  con 3 volte le partite (300): circa 0.000634
+Un miglioramento si vede solo se e' piu' grande di circa la semi-ampiezza: oggi 0.001099 (0.102% dell'errore).
+Per confronto: le celle (k = 12 contro solo secondi) riducono l'errore di circa lo 0,13% (E7).
+
+========================================================================
+4. Effetti stimati (modello lineare su tutte le partite)
+========================================================================
+Effetto di una deviazione standard in piu' di ogni variabile (le altre fisse):
+               deviazione standard  punti dopo l'attesa per +1 deviazione standard
+hnd_p3                      0.0183                                          0.0108
+mates_p3_mean               0.0084                                          0.0285
+mates_p3_max                0.0160                                         -0.0003
+hnd_ast                     0.1023                                          0.0159
+mates_ast_max               0.0792                                          0.0028
+
+Scritti results\blockB\e7_lineups_skill.csv, results\blockB\e7_lineups_skill_coef.csv  (tempo 0.6 min)

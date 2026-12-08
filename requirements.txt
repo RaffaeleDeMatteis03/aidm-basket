@@ -1,0 +1,11 @@
+# Python 3.13 (tested on Windows). Exact versions used for every result in the reports.
+# The saved models (*.joblib) can only be reopened reliably with the same scikit-learn version.
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+py7zr==1.1.4        # unpacks the SportVU .7z archives (src/download_data.py)
+flask==3.1.3        # the interactive tool (src/tool_app.py)
+nba_api==1.12.0     # optional: recent-season players for the tool (src/tool_online.py)

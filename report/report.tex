@@ -1,0 +1,1096 @@
+% =====================================================================
+%  Shoot or Wait? -- Report (short version, 12 pages)
+%  Artificial Intelligence and Decision Making, A.Y. 2026/27 -- Group 12
+%  Details of every step are in the technical report (technical_report.tex),
+%  which uses the same figures.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\intextsep}{14pt plus 4pt minus 2pt}
+
+\newcommand{\todo}[1]{\textcolor{orange!85!black}{[\textbf{TODO:} #1]}}
+\newcommand{\repo}{\url{https://github.com/XXX/aidm-basket}}  % <-- repository link
+\newcommand{\TR}{the technical report~\cite{tr}}
+\newcommand{\TRcap}{The technical report~\cite{tr}}
+
+\title{\textbf{Shoot or Wait?}\\[2pt]
+\large Optimal Stopping in a Basketball Possession from NBA Tracking Data}
+\author{%
+  Raffaele De Matteis \qquad Michele Ravaioli\\[6pt]
+  \normalsize Group 12 --- \textit{Artificial Intelligence and Decision Making}, final project, A.Y.\ 2026/27}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent At every moment of a basketball possession the team with the ball
+faces a stopping problem: take the shot available now, or keep the ball and
+hope for a better one before the 24-second shot clock expires. We formulate
+this decision as a finite-horizon optimal stopping problem. The reward of
+stopping, the expected points of a shot, is predicted from the positions of
+the ten players and the ball by a random forest over five outcomes (including
+fouls and offensive rebounds) and the shooter's skill; the dynamics of the
+possession are an empirical Markov chain over situations found by $k$-means;
+the Bellman equation is solved by backward induction. On 100 games of NBA
+tracking data (21\,351 chances, one state per second) the optimal shooting
+threshold falls from 1.17 expected points with a full clock to 0.93 in its
+last second. Letting the threshold depend on the clock and on the situation
+is worth 0.015 points per chance over the best fixed threshold, a result that
+does not depend on how far the shot model is trusted; the estimated gain over
+the players' decisions, 0.125, is an upper bound. On the points actually
+scored, the advice separates the states in which shooting paid from those in
+which it did not (difference in differences $+0.21$ points), except in the one
+state in five that lies within the noise of the model.
+\end{abstract}
+
+% =====================================================================
+\section{Problem and motivation}
+\label{sec:intro}
+
+In basketball the team in possession has 24 seconds to shoot. Each time a
+player has the ball he must decide whether to shoot or to continue the
+possession with a pass or a dribble. Shooting locks in the value of the
+current opportunity; waiting gives it up for the chance of a better one, at
+the risk of a turnover or of a forced shot at the end of the clock. Waiting is
+costly: in our data the field-goal percentage falls from 54.3\% for shots
+taken with more than 20 seconds on the clock to 36.2\% in its last 4 seconds.
+
+This trade-off is an \emph{optimal stopping} problem: at each stage the
+reward of stopping is compared with the expected value of continuing, and the
+Bellman equation splits the states into a region where one should stop and a
+region where one should continue. The basketball setting adds two
+difficulties. The state is rich, the positions of ten players and of the
+ball; and the reward of stopping is not given but must be \emph{predicted}
+from data, so that the decision inherits the errors of a learned model.
+
+\paragraph{Research questions.}
+\begin{enumerate}[label=\textbf{Q\arabic*}]
+  \item Given the configuration of the players and the shot clock, when should
+  a team shoot and when should it wait? How does the optimal shooting
+  threshold change as the clock runs down?
+  \item How much does the optimal policy gain over simple rules (a fixed
+  threshold) and over the decisions actually taken by NBA players, and how far
+  can these gains be trusted?
+\end{enumerate}
+
+\paragraph{Contributions.}
+(i) A reproducible pipeline that turns raw tracking logs and play-by-play into
+possessions sampled once per second. (ii) A finite-horizon optimal stopping
+model of a possession with a data-driven reward (a five-outcome shot model
+with player information) and data-driven dynamics (a Markov chain over
+clustered situations). (iii) An evaluation that does not rely only on the model
+that produced the policy: policies that share the same estimates, other shot
+models as judges, and the points actually scored. (iv) An interactive tool,
+\emph{Shoot or Wait?}, that gives the advice for any configuration of players.
+
+\paragraph{Connection with the course.}
+The core is dynamic programming (optimal stopping, project P4 of the
+catalogue~\cite{guidelines}). The project is also a
+\emph{prediction-then-optimisation} pipeline (P28): a supervised model
+(logistic regression and random forest, P12) predicts the reward, an
+unsupervised one ($k$-means, P13) builds the finite state space, and the
+Bellman recursion turns these estimates into decisions.
+
+\paragraph{Related work.}
+Cervone et al.~\cite{cervone2016} use optical tracking data to estimate, in
+real time, the expected points of a possession (\emph{expected possession
+value}) with a multiresolution stochastic process; they value the play as it
+is, while we optimise one decision within it. Skinner~\cite{skinner2012}
+describes shot selection as an optimal stopping problem, derives the optimal
+shooting rate in a stylised model and compares it with NBA data. Goldman and
+Rao~\cite{goldman2011} state the \emph{dynamic efficiency} condition (a shot
+should be taken only if its value exceeds the continuation value of the
+possession) and test it on play-by-play data. Our model computes the
+continuation value explicitly, state by state, from the positions of all
+players.
+
+% =====================================================================
+\section{Mathematical formulation}
+\label{sec:model}
+
+\paragraph{Chances, time, states and actions.}
+The shot clock starts at 24 seconds when a team gains the ball, and a team
+must shoot before it expires. A possession can contain more than one run of
+the clock: after a missed shot rebounded by the offence the clock is reset and
+the countdown starts again, so the offence faces the same decision again from
+the beginning. We therefore call a \emph{chance} the stretch of play between
+the start (or reset) of the shot clock and the event that ends it: a shot, a
+turnover or a foul. A possession with one offensive rebound consists of two
+chances. The chance is one instance of the stopping problem. Time is discrete,
+in steps of one second, and is measured by the seconds left on the clock,
+$\tau \in \{0, 1, \dots, 24\}$. The state $s$ is a summary of the positions of
+the ten players and of the ball at that second (Section~\ref{sec:method}). In
+every state the offence chooses $a \in \{\textsc{shoot}, \textsc{wait}\}$,
+where \textsc{wait} means anything but a shot: a pass, a dribble, holding the
+ball.
+
+\paragraph{Reward of shooting.}
+A shot ends the chance in one of five ways: missed and rebounded by the
+defence, missed and rebounded by the offence, made, made with a foul
+(\emph{and-one}), fouled and missed. Fouls matter because players attack the
+rim to draw them; offensive rebounds matter because a miss recovered by the
+offence is not worth zero. With $v(s) \in \{2,3\}$ the value of the shot, $f$
+the free-throw percentage and $V_{\text{oreb}}$ the value of an offensive
+rebound, the expected points of shooting are
+\begin{equation}
+  R(s) = p_{\text{miss-o}}(s)\, V_{\text{oreb}}
+       + p_{\text{make}}(s)\, v(s)
+       + p_{\text{and-one}}(s)\, \bigl(v(s) + f\bigr)
+       + p_{\text{fouled}}(s)\, v(s)\, f ,
+  \label{eq:R}
+\end{equation}
+where the probabilities $p_o(s)$ come from a supervised model.
+
+\paragraph{Waiting and the Bellman equation.}
+Waiting moves the chance to a state $s'$ one second later with probability
+$P_\tau(s' \mid s)$, or ends it in one of two absorbing states: a turnover
+(TO, worth 0) or a personal foul (PF, worth $V_{\text{pf}}(\tau)$, the points
+the offence scores from the foul on). The value function $V_\tau(s)$, the
+largest expected number of points from state $s$ with $\tau$ seconds left, satisfies
+\begin{align}
+  V_\tau(s) &= \max\bigl\{ R(s),\ C_\tau(s) \bigr\}, \label{eq:bellman}\\
+  C_\tau(s) &= \sum_{s'} P_\tau(s' \mid s)\, V_{\tau-1}(s')
+             + P_\tau(\text{PF} \mid s)\, V_{\text{pf}}(\tau - 1),
+  \qquad \tau = 1, \dots, 24, \label{eq:C}
+\end{align}
+with $C_0 = 0$ and $V_0(s) = \max\{R(s), 0\}$: with no time left a chance ends
+with a last shot or a violation. $C_\tau(s)$, the \emph{continuation value}, is
+the value of waiting one second and then playing optimally. Where no shot is
+available, $V_\tau = C_\tau$. There is no discounting (at most 24 steps, and a
+point scored late is worth as much as one scored early), so the recursion is
+solved exactly in 25 backward steps. The optimal policy shoots in the
+\emph{stopping region} $\mathcal{D}_\tau = \{ s : R(s) \ge C_\tau(s) \}$: it is a
+threshold rule, and $C_\tau(s)$ is the \emph{shooting threshold}.
+
+\paragraph{The threshold falls as the clock runs down.}
+If the dynamics do not depend on the clock ($P_\tau = P$) and $V_{\text{pf}}$
+does not decrease with it, then $V_\tau \ge V_{\tau-1}$ in every state. By
+induction: rewards are non-negative, so $C_1 \ge 0 = C_0$ and $V_1 \ge V_0$;
+if $V_{\tau-1} \ge V_{\tau-2}$ everywhere, Eq.~\eqref{eq:C} averages larger
+values with the same weights, so $C_\tau \ge C_{\tau-1}$ and $V_\tau = \max\{R,
+C_\tau\} \ge \max\{R, C_{\tau-1}\} = V_{\tau-1}$. Hence the threshold decreases
+and the stopping region grows as time runs out. With dynamics estimated
+separately for each second the property is not guaranteed; E4 checks it.
+
+\paragraph{Value of a given policy.}
+The same recursion evaluates any policy $\pi$: $V^\pi_\tau(s) = R(s)$ where
+$\pi$ shoots and $C^\pi_\tau(s)$ (Eq.~\eqref{eq:C} with $V^\pi_{\tau-1}$) where it
+waits. This is how the players' decisions and simple rules are compared with
+the optimal policy.
+
+\paragraph{A test case with a closed-form solution.}
+To check that the program that solves Eqs.~\eqref{eq:bellman}--\eqref{eq:C} is
+correct, we need a version of the problem whose answer can be computed by hand.
+Suppose that every second the offence gets a shot of random quality $X$
+(expected points), drawn independently each second from a distribution $F$,
+and that while waiting it loses the ball with probability $q$ per second. Then
+the value of waiting is the value of the next second times the probability of
+keeping the ball, $C_\tau = (1-q)\, V_{\tau-1}$, and $V_\tau = \mathbb{E}[\max\{X,
+C_\tau\}]$, starting from $V_0 = \mathbb{E}[\max\{X, 0\}]$. If $X$ is uniform on
+$[0,b]$ the expectation has a closed form, $V_\tau = (b^2 + C_\tau^2)/(2b)$. For
+example, with $b = 3$ and $q = 0.1$: $V_0 = 1.5$, $C_1 = 0.9 \times 1.5 = 1.35$, so
+with one second left one should shoot only a shot worth at least 1.35 points,
+and $V_1 = (9 + 1.35^2)/6 = 1.80$. Experiment E1 runs the general solver on this
+case and compares its output with these exact values.
+
+% =====================================================================
+\section{Method}
+\label{sec:method}
+
+\subsection{Shot model: the reward $R(s)$}
+\label{sec:shot-model}
+
+\paragraph{Data and outcomes.}
+The model is trained on the 17\,041 shooting decisions of 100 games (field-goal
+attempts and shooting fouls): 6\,246 misses rebounded by the defence, 2\,346 by
+the offence, 6\,687 makes, 376 and-ones and 1\,386 fouled shots. About one
+decision in ten ends with a foul, so leaving fouls out would undervalue drives
+to the rim. From the same data $f = 0.771$, and from the play-by-play
+$V_{\text{oreb}} = 1.04$ points (the points scored after an offensive
+rebound until the ball changes team).
+
+\paragraph{Features.}
+Seventeen features, all available in every state, not only at shots:
+\begin{itemize}
+  \item the ball handler: distance and angle to the basket, three-point zone,
+  speed;
+  \item the defence: distance of the two closest defenders, number of defenders
+  closer to the basket than the ball handler;
+  \item the team-mates: openness of the most open one within \SI{28}{ft} of the
+  basket (with an indicator for none) and mean openness of the four;
+  \item the rebound: team-mates and defenders within \SI{10}{ft} of the
+  basket, distance of the closest team-mate, and the \emph{rebounding edge}
+  (closest defender minus closest team-mate distance from the basket);
+  \item the shot clock;
+  \item the player: the ball handler's \emph{shooting skill} in the zone of the
+  shot (at the rim, other twos, threes), shrunk towards the league mean
+  with an empirical-Bayes estimate $\hat p = (M + m\,\bar p)/(A + m)$ and
+  computed \emph{without} the game being predicted; and the
+  \emph{time on the ball}, the seconds for which he has held it.
+\end{itemize}
+Player information was added in blocks and kept only where it lowered the
+held-out log-loss with a 95\% bootstrap interval below zero (the 100 games
+are drawn with replacement 2\,000 times and the difference is recomputed on
+each sample; the interval goes from the 2.5th to the 97.5th percentile of the
+2\,000 values and shows how much the result depends on which games happen to
+be in the sample): the shooting skill and
+the time on the ball pass, the heights and data-driven player
+\emph{hyper-roles} (a $k$-means on season statistics) do not (\TR, Sec.~4.3, 4.6 and~11).
+
+\paragraph{Models and evaluation.}
+A multinomial logistic regression (splines on distance, defender and angle,
+$\ell_2$ penalty) and a random forest (400 trees) output the five
+probabilities. They are evaluated by 5-fold cross-validation \emph{by game} (no
+game in both training and test set) against a null model that predicts the
+outcome frequencies, with log-loss, Brier score, AUC and reliability by
+deciles. Because the probabilities enter the $\max$ of Eq.~\eqref{eq:bellman},
+calibration of $R$ matters more than discrimination. The hyperparameters are
+chosen with a rule that reflects this: \emph{among the configurations within
+0.002 of the best log-loss, take the one with the lowest calibration error of
+$R$}. It selects leaves of at least 20 shots and 5 features per split for the
+forest ($C = 10$ and 12 knots for the logistic regression).
+
+\paragraph{From shots to every state.}
+The model is trained on shots, but the decision needs, in every second of a
+chance, the answer to ``what would a shot be worth if the ball handler shot
+now?''. A shot is \emph{available} only where a player holds the ball in the
+front court within \SI{28.4}{ft} of the basket (the 99.5th percentile of the
+training shots); elsewhere the model would extrapolate far from any observed
+shot, and only \textsc{wait} is allowed. Of the 227\,357 states, 96\,124 (42\%)
+have an available shot, and $R(s)$ is computed in these. The predictions are
+cross-fitted: the states of each group of 20 games are scored by a model
+trained on the shots of the other 80, so that a shot is never scored by a model
+that has seen its outcome.
+
+\subsection{Decision model}
+\label{sec:decision-model}
+
+\paragraph{Time, decision states and absorbing states.}
+Each chance is sampled once per second backwards from its last instant (the
+release of the shot, the turnover or the foul); let $k = 0, 1, 2, \dots$ count
+the seconds before that instant, and $\tilde\tau_0$ the shot clock at the last
+instant (rebuilt from the game clock, Section~\ref{sec:impl}). The state $k$
+seconds earlier gets $\tau_k = \min\{24, \lfloor \tilde\tau_0 \rfloor + k\}$ whole
+seconds left. Counting back from the last instant guarantees that each step of
+the chain goes from $\tau$ to exactly $\tau-1$, as the recursion requires; taking
+the integer part of the clock in each state would skip or repeat a second in
+1.3\% of the steps. Every state is a \emph{decision state} except the last
+instant of a chance ending with a turnover or a personal foul, where there is
+nothing left to decide: those instants are the absorbing states TO and PF. Of
+the 227\,357 states, 4\,196 are such instants and 113 are duplicate states at
+24 seconds (the chance started before the clock ran), which leaves 223\,048
+decision states; in 205\,893 of them the offence waited, and these are the
+observed one-second transitions. A personal foul is valuable: $V_{\text{pf}} = 1.12$ points
+(free throws when the defence is in the bonus, otherwise a new chance; with
+the 2015--16 rule that resets the clock to 14 seconds, $V_{\text{pf}}(\tau)$
+goes from 1.117 for $\tau \le 14$ to 1.149 at $\tau = 24$).
+
+\paragraph{A finite state space with $k$-means.}
+About 200\,000 observed transitions cannot estimate the probability of moving
+between configurations of ten players, which never repeat exactly. We group the
+223\,048 decision states with $k$-means
+(10 random starts) on nine standardised features that describe how a
+possession can evolve: position of the ball, distance of the ball handler from
+the basket, distance of his closest defender, openness of the most open
+team-mate near the basket (and the indicator), defenders closer to the basket,
+whether a player holds the ball, whether he is in the front court. The two
+features of the defence are weighted twice. The state of the decision model is
+the \emph{cell} $(c, \tau)$, cluster $c$ with $\tau$ seconds left. We use $k = 12$:
+from 8 to 12 clusters the inertia falls by 22\% at equal silhouette (0.29),
+while with more clusters the median cell has too few transitions (225 with
+$k = 12$, 136 with $k = 24$). The number of clusters, the weights and the
+smoothing below are chosen with a measured criterion (E7).
+
+\paragraph{Transitions.}
+With $N_\tau(c,j)$ the observed transitions from cell $(c,\tau)$ to $j$ (a
+cluster at $\tau - 1$, TO or PF) and $n_\tau(c)$ their total,
+\begin{equation}
+  P_\tau(j \mid c) = \frac{N_\tau(c,j) + \alpha\, \bar P_\tau(j \mid c)}{n_\tau(c) + \alpha},
+  \qquad \alpha = 20,
+\end{equation}
+where $\bar P_\tau$ pools the seconds $\tau-1$, $\tau$, $\tau+1$. A cell with
+thousands of transitions keeps its own frequencies; a sparse one borrows from
+its neighbouring seconds, which preserves what is specific to the end of the
+clock (at $\tau = 1$, 17.5\% of waits end in a turnover).
+
+\paragraph{From states to cells.}
+Eq.~\eqref{eq:C} sums over the next states $s'$, which never repeat exactly.
+The cells make it computable under one assumption: \emph{all the states of a
+cell have the same future}. From any state $s$ of cell $c$ with $\tau$ seconds
+left, waiting leads to cell $j$ with probability $P_\tau(j \mid c)$, and there to
+any of the observed states $S_{j,\tau-1}$ of that cell with equal probability.
+The sum over $s'$ then splits into the choice of a cell and the choice of a
+state within it:
+\begin{align}
+  C_\tau(c) &= \sum_j P_\tau(j \mid c)\, V_{\tau-1}(j)
+             + P_\tau(\text{PF} \mid c)\, V_{\text{pf}}(\tau - 1), \label{eq:C-cell}\\
+  V_\tau(c) &= \frac{1}{|S_{c,\tau}|} \sum_{s \in S_{c,\tau}} \max\bigl\{R(s),\ C_\tau(c)\bigr\}, \label{eq:V-cell}
+\end{align}
+where a turnover, worth 0, drops out of the sum. $V_\tau(c)$ is the mean value
+of a state of the cell: the quantity that the recursion carries from one second
+to the previous one. The value of a chance is the value of its first state, and
+the value of a policy is its mean over the chances. Each state keeps its own
+$R(s)$: the cluster says where the possession can go, the single state how good
+the shot is now, and the rule is applied state by state: shoot in $s$ if $R(s)
+\ge C_\tau(c(s))$. Eq.~\eqref{eq:V-cell} is the closed-form case of
+Section~\ref{sec:model} with the empirical distribution of the shots of the
+cell.
+
+\paragraph{Why the assumption matters.}
+It is what makes the problem solvable: the transitions of 12 clusters over 24
+seconds can be estimated from 200\,000 observations, those of individual
+configurations cannot. It is also the main approximation of the model. Two
+moments of the same cell can have different futures, for example because of an
+open team-mate under the basket that the nine features do not record, and they
+receive the same value of waiting. $C$ can then be right on average and wrong in
+a single state, and the advice is least reliable where $R$ is close to $C$. For
+this reason the cells are chosen by how well they predict the points actually
+scored after a wait (E7), the value of waiting is checked against those points
+(E6), and the decisions close to the threshold are examined separately (E8).
+
+\paragraph{Realistic shots: the propensity constraint.}
+$R(s)$ is learned from the shots that were taken. Where players almost never
+shoot (a ball handler setting up the play at \SI{30}{ft}), it is an
+extrapolation that no outcome has checked, and probably optimistic, because
+the few shots there came from players who were ready and open
+(\emph{selection bias}). The optimiser looks for high values of $R$ and would
+shoot exactly there. We therefore estimate a \emph{propensity} $e(s)$, the
+probability that a player shoots in state $s$ (random forest on the 96\,525
+states with an available shot), and allow shooting only where $e(s) \ge 5\%$.
+The constraint removes 46\% of the states with an available shot but only 1.6\%
+of the actual shots; it does not enter $R$, it only limits where $R$ is trusted.
+
+\paragraph{Policies and evaluation.}
+Four policies, all of the form ``shoot if $R(s) \ge$ threshold'': the
+\emph{optimal} one (threshold $C_\tau(c)$); the \emph{observed} one (the players'
+decisions); a \emph{myopic} rule (fixed threshold 1.21, the mean value of the
+shots taken); and the \emph{best fixed threshold} (grid search). Policies are
+evaluated exactly with the recursion, on held-out games: in each of 5 folds,
+transitions and thresholds come from 80 games and the policies are evaluated on
+the other 20. Intervals come from 2\,000 bootstrap resamples of the games.
+
+% =====================================================================
+\section{Implementation and data}
+\label{sec:impl}
+
+\paragraph{Data.}
+Optical tracking (SportVU) of the NBA 2015--16 season, positions of the ten
+players and of the ball at \SI{25}{Hz}, from a public mirror~\cite{sportvu};
+the play-by-play of the whole season~\cite{pbp}; listed heights and season
+rates of the players from a public data set~\cite{kaggle}. We use 100 games,
+drawn in a random order fixed by a seed; 11 of the 111 checked were set aside
+(incomplete tracking or shot clock, empty archive).
+
+\paragraph{Pipeline.}
+For each game: (1) the tracking is merged into a single timeline of live
+frames; (2) terminal events (shots, turnovers, fouls) are taken from the
+play-by-play, separating shooting fouls (an outcome of \textsc{shoot}) from
+personal fouls (which happen while waiting) and merging and-ones into their
+shot; (3) the terminal instant is located in the tracking, the release from
+the trajectory of the ball, turnovers and fouls from ball control, because the
+play-by-play lags the action by about 2.5 seconds; (4) the chance is walked
+back one second at a time until the shot clock was reset, with a shot clock
+rebuilt from the game clock because the recorded one has glitches; (5) the
+features are computed in coordinates mirrored so that the offence always
+attacks the same basket. The pipeline was validated on synthetic games with a
+known ground truth (seven automated tests) and refined on the real data;
+\TR\ (Sec.~3) describes every step and check.
+
+\begin{table}[H]
+\centering
+\caption{The data set (100 games). 93.5\% of the terminal events of the
+play-by-play are matched to the tracking.}
+\label{tab:data}
+\small
+\begin{tabular}{lr@{\hspace{2.5em}}lr}
+\toprule
+Chances & 21\,351 & States (one per second) & 227\,357 \\
+Field-goal attempts & 15\,736 & FG\%, 2-pt / 3-pt & 48.6\% / 35.9\% \\
+Shooting / personal fouls & 1\,419 / 1\,398 & Turnovers & 2\,798 \\
+Median length of a chance & 11 s & States with an available shot & 96\,124 (42\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Software and reproducibility.}
+Python 3 (\texttt{numpy}, \texttt{pandas}, \texttt{scikit-learn},
+\texttt{matplotlib}; \texttt{flask} for the tool). Seeds are fixed, the list of
+games is saved with the data, and the README of the repository lists, in
+order, the commands that reproduce every result: \repo.
+
+\paragraph{The interactive tool.}
+\emph{Shoot or Wait?} is a local web application: the user drags ten players and
+the ball on a court and sets the shot clock, and the tool returns $R$, the
+threshold $C$, the probabilities of the five outcomes and the advice. It uses
+the same models refitted on all 100 games, warns when a configuration is far
+from the real ones, and loads real moments, including the typical moment of each
+cluster (\TR, Sec.~5.4 and~12).
+
+% =====================================================================
+\section{Experiments and results}
+\label{sec:exp}
+
+E1--E3 check the tools (the solver, the shot model, the propensity model), E4
+and E5 answer the research questions, E6--E8 test the answers against judges
+other than the model itself. All results use the
+random forest, $k = 12$ and the 5\% propensity constraint unless stated.
+
+\subsection{E1: is the solver correct?}
+\label{sec:exp-e1}
+
+Before applying the Bellman recursion to real data, we check the program that
+solves it (\texttt{bellman.py}) on problems whose solution is known exactly. The
+main test is the closed-form case of Section~\ref{sec:model}: shots uniform on
+$[0, 3]$ points and a 10\% probability of losing the ball every second. The
+general solver does not know that this case has a formula: it receives a large
+sample of 200\,000 shot values and the turnover probability, exactly as it
+receives the data of the real model, and computes $V_\tau$ and the threshold
+$C_\tau$ backwards. Table~\ref{tab:e1} compares its output with the exact
+values: they agree to within $10^{-10}$ at every $\tau$. The threshold rises
+quickly in the first seconds and then levels off at 1.88: with a 10\% risk of
+losing the ball every second, the distant future barely matters. Four further
+tests cover the other parts of the solver: an example with two shot values
+worked out by hand, a chain of two clusters with exact solution $V_\tau = 1.5 -
+0.5^\tau$, states with no available shot, and the evaluation of given policies
+(the optimal policy evaluated returns its own value, and none of 200 random
+policies does better). All pass.
+
+\begin{table}[!htb]
+\centering
+\caption{E1: solver output and exact solution of the closed-form case (shots
+uniform on $[0,3]$, turnover probability 0.1 per second).}
+\label{tab:e1}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+$\tau$ (seconds left) & 0 & 1 & 2 & 3 & 5 & 10 & 24 \\
+\midrule
+$V_\tau$, solver      & 1.5000 & 1.8037 & 1.9392 & 2.0077 & 2.0641 & 2.0879 & 2.0893 \\
+$V_\tau$, exact       & 1.5000 & 1.8037 & 1.9392 & 2.0077 & 2.0641 & 2.0879 & 2.0893 \\
+Threshold $C_\tau$    & 0 & 1.350 & 1.623 & 1.745 & 1.840 & 1.878 & 1.880 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E2: the shot model}
+\label{sec:exp-shot}
+
+Both models beat the null model, and the forest is better on every metric
+(Table~\ref{tab:shot}). The gains look small, but a single shot is largely
+random: the typical probability assigned to the observed outcome,
+$e^{-\text{log-loss}}$, rises from 27.3\% to 30.9\%. Fouls are much easier to
+predict than makes (AUC 0.81 against 0.62): they happen in recognisable
+situations (drives at speed, a defender close), while whether a shot goes in is
+largely chance. A check against the and-ones shows that this is not an artefact
+of measuring fouls at the whistle (\TR, Sec.~4.8). Both models are calibrated on
+the actual shots (mean $R$ 1.208--1.209 against 1.209 observed); the forest
+predicts the worst decile of shots at 0.85 points against 0.87 observed, the
+logistic regression at 0.83 against 0.93. The rebound features raise the AUC of
+the offensive rebound from 0.62 to 0.66, and the rebound term adds 0.14 points
+to the average shot. The score and the time left in the game do not improve
+the model (log-loss 1.1797 with them, 1.1786 without).
+
+\begin{table}[!htb]
+\centering
+\caption{E2: shot model, 5-fold cross-validation by game (17\,041 shots). Lower
+is better for log-loss and Brier. Below: change in the log-loss of the forest
+when each block of player information is added (95\% bootstrap interval over
+games); the two kept blocks together give $-0.0025$ [$-0.0040$; $-0.0012$].}
+\label{tab:shot}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Log-loss & Brier & AUC make & AUC foul & AUC off.\ rebound \\
+\midrule
+Null          & 1.296 & 0.686 & 0.49 & 0.49 & 0.49 \\
+Logistic      & 1.205 & 0.650 & 0.61 & 0.78 & 0.65 \\
+Random forest & \textbf{1.176} & \textbf{0.640} & \textbf{0.62} & \textbf{0.81} & \textbf{0.66} \\
+\midrule
+\multicolumn{2}{l}{Shooting skill (kept)} & \multicolumn{4}{l}{$-0.0013$ [$-0.0026$; $+0.0001$]} \\
+\multicolumn{2}{l}{Time on the ball (kept)} & \multicolumn{4}{l}{$-0.0013$ [$-0.0021$; $-0.0006$]} \\
+\multicolumn{2}{l}{Heights} & \multicolumn{4}{l}{$0.0000$} \\
+\multicolumn{2}{l}{Hyper-roles ($k = 3$ to 6)} & \multicolumn{4}{l}{$+0.0006$ to $+0.0028$ (worse)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Leakage.}
+How the player information is defined matters. A skill computed on the season
+\emph{including} the game being predicted contains the outcomes of the very
+shots it must predict; a time on the ball set to zero whenever nobody holds the
+ball would mark the shooting fouls located at the whistle, revealing how the
+data were built instead of how the play developed. Both versions look better
+than the definitions we use (by 0.0010 and 0.0085 of log-loss), and
+cross-validation by game cannot tell, because the leak is present in every game
+(\TR, Sec.~4.6).
+
+\paragraph{Prediction or calibration?}
+The hyperparameters of the forest were searched on a grid (minimum shots per
+leaf from 5 to 160, features per split from 2 to 11). Between 5 and 20 shots
+per leaf the log-loss is almost flat: seven configurations are within 0.002 of
+the best. Among them the log-loss barely changes, but the calibration of $R$
+does. The forest with the best log-loss (10 shots per leaf,
+1.1744) predicts 0.83 points for the worst decile of shots, worth 0.90; the
+selected one (20 per leaf, 1.1762) gives up 0.0018 of log-loss and predicts
+0.85 against 0.87. A model chosen on log-loss alone would judge mediocre shots
+worse than they are and wait too often. E6 measures how much this matters for
+the decisions.
+
+\subsection{E3: the propensity model}
+\label{sec:exp-prop}
+
+The propensity model predicts, in a state with an available shot, whether the
+player shoots. On held-out games the forest does it well (Table~\ref{tab:prop}, top): AUC 0.92 against 0.87 for the logistic regression, and a log-loss well
+below that of the null model, which predicts the overall share of shots
+(17.8\%). It overestimates small propensities by about a factor of two (4.6\%
+predicted against 2.2\% observed in the fifth decile), so the 5\% constraint
+corresponds to situations in which players actually shoot about 2.5--3 times in
+100. The bottom of Table~\ref{tab:prop} shows what the constraint does: it excludes
+many states with an available shot but very few of the shots actually taken,
+because it removes the situations in which players almost never shoot (the ball
+handler setting up the play beyond the arc, fast transitions). At 5\% it
+excludes 46\% of the states and 1.6\% of the shots.
+
+\begin{table}[H]
+\centering
+\caption{E3: the propensity model and the constraint (5-fold cross-validation
+by game, 96\,525 states with an available shot). Top: accuracy of the three
+propensity models. Bottom: share of the states with an available shot, and of
+the shots actually taken, excluded by the constraint $e(s) \ge e_{\min}$.}
+\label{tab:prop}
+\small
+\vspace{6pt}
+\begin{tabular}{lcc}
+\toprule
+Model & Log-loss & AUC \\
+\midrule
+Null          & 0.468 & 0.50 \\
+Logistic      & 0.329 & 0.87 \\
+Random forest & \textbf{0.267} & \textbf{0.92} \\
+\bottomrule
+\end{tabular}
+
+\vspace{10pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Minimum propensity $e_{\min}$ & 1\% & 2\% & 5\% & 10\% & 20\% \\
+\midrule
+States excluded & 28\% & 35\% & \textbf{46\%} & 56\% & 68\% \\
+Shots excluded  & 0.3\% & 0.6\% & \textbf{1.6\%} & 3.9\% & 11.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E4: the optimal policy (Q1)}
+\label{sec:exp-policy}
+
+\paragraph{The situations.}
+Seven of the twelve clusters are in the front court (Figure~\ref{fig:court}),
+five in the back court, where no shot is available. They have a clear
+basketball meaning: close to the basket (cluster 5, a shot in 51\% of its
+states), inside the arc against a packed defence (7, 20\%), the two wings at the
+three-point line (2 and 11, a shot available in 69\% of the states and taken in
+9\%), the ball handler setting up the play at \SI{35}{ft} (8, 1\%), a pass in the
+air (6 and 9); in the back court, fast transitions and the ball being brought
+up. \TRcap\ (Sec.~5.4) draws a typical real moment of each cluster.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_court.png}
+\caption{The seven front-court clusters at the mean position of the ball
+(attacked basket on the left, marker area = share of states). (a) Share of
+the states in which players shot. (b) Shooting threshold $C_{12}(c)$ with 12
+seconds left.}
+\label{fig:court}
+\end{figure}
+
+\paragraph{The threshold falls as the clock runs down.}
+Table~\ref{tab:threshold} and Figure~\ref{fig:threshold} answer Q1. The
+threshold is about 1.17 points while most of the clock is left, falls slowly to
+1.13 with 12 seconds and 1.07 with 4, then drops quickly to 0.93 in the last
+second: with time left, a team should take only shots better than what it can
+expect by continuing; near the end, almost any shot, because waiting leads to a
+violation. At a given time the clusters are ordered as intuition suggests:
+with 12 seconds left waiting is worth most close to the basket (1.19), where the
+next second often brings an even better shot, and least for a pass in the air
+near the basket (1.08), which ends in a turnover 8\% of the time. The threshold
+is monotone in most cells, as Section~\ref{sec:model} predicts for constant
+dynamics: it rises slightly in 60 of 276 pairs of consecutive seconds, by a
+median of 0.01 points, the largest cases in clusters where a shot is almost
+never available. Without the propensity constraint the threshold is up to 0.1
+points higher early in the clock: the policy counts on future shots in
+situations where nobody shoots.
+
+\begin{table}[H]
+\centering
+\caption{E4: mean shooting threshold $C_\tau$ and share of the states with an
+allowed shot in which the optimal policy and the players shoot.}
+\label{tab:threshold}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Seconds left $\tau$ & 24 & 20 & 16 & 12 & 8 & 4 & 2 & 1 \\
+\midrule
+Threshold, constraint 5\% & 1.17 & 1.17 & 1.15 & 1.13 & 1.11 & 1.07 & 1.01 & 0.93 \\
+Threshold, no constraint  & 1.27 & 1.28 & 1.24 & 1.19 & 1.14 & 1.09 & 1.02 & 0.93 \\
+\midrule
+Optimal policy shoots (\%) & 79 & 65 & 42 & 39 & 35 & 43 & 56 & 72 \\
+NBA players shoot (\%)     & 70 & 46 & 27 & 30 & 34 & 37 & 42 & 48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_threshold.png}
+\caption{E4. (a) Shooting threshold $C_\tau(c)$ of each cluster (grey) and mean,
+with (solid) and without (dashed) the propensity constraint. (b) Share of the
+states with an allowed shot in which the optimal policy and the players shoot.}
+\label{fig:threshold}
+\end{figure}
+
+\paragraph{Players and optimal policy.}
+The players follow the qualitative pattern: the shots they take are worth less
+as the clock runs down (from 1.42 points in the first four seconds to 1.12 in
+the last four), as a falling threshold implies. But they are more selective than
+the estimated threshold, especially early in the clock: the optimal policy
+shoots in 65\% of the allowed states at 20 seconds, the players in 46\%. The two
+agree in 60--65\% of the states.
+
+\subsection{E5: policy comparison (Q2)}
+\label{sec:exp-compare}
+
+As a check of the dynamics, we evaluate the players' own decisions on the
+estimated chain: the recursion of Eq.~\eqref{eq:C-cell}--\eqref{eq:V-cell} is
+run with $\max\{R(s), C_\tau(c)\}$ replaced by $R(s)$ in the states where the
+player actually shot and by $C_\tau(c)$ in the others (so that $C_\tau(c)$
+becomes the value of waiting when the players' own decisions are followed), and
+the value of each chance is that of its first state. Averaged over the 21\,012 chances with a
+decision state, this gives 1.0555 points per chance. The points actually scored
+in the same chances, counted with the same rules (an offensive rebound is worth
+$V_{\text{oreb}}$, a personal foul $V_{\text{pf}}$), average 1.0558. The two
+agree to 0.0003: the estimated transitions reproduce how the possessions of the
+sample actually ended, so the differences between policies below are not an
+artefact of the dynamics. The
+thresholds of the five folds are practically identical (best fixed threshold
+1.08 in all of them), and held-out values are within 0.001 of the in-sample
+ones: the policy is not overfitted to the sample. Table~\ref{tab:policies} gives
+the results.
+
+\begin{table}[H]
+\centering
+\caption{E5: expected points per chance, held-out games, 95\% bootstrap
+intervals over games. Bottom: the two gains as the propensity constraint
+$e_{\min}$ goes from none to 20\%.}
+\label{tab:policies}
+\small
+\begin{tabular}{lrc}
+\toprule
+Policy & Value & Optimal $-$ policy [95\%] \\
+\midrule
+Optimal (threshold $C_\tau(c)$) & 1.181 & -- \\
+Best fixed threshold (1.08)     & 1.166 & 0.0149 [0.0145; 0.0154] \\
+Myopic (fixed threshold 1.21)   & 1.103 & 0.0773 [0.0761; 0.0785] \\
+Observed (NBA players)          & 1.056 & 0.1250 [0.1239; 0.1260] \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+$e_{\min}$ & 0 & 1\% & 2\% & 5\% & 10\% & 20\% \\
+\midrule
+Optimal $-$ observed & 0.222 & 0.158 & 0.144 & 0.125 & 0.110 & 0.092 \\
+Optimal $-$ best fixed threshold & 0.019 & 0.016 & 0.015 & 0.015 & 0.015 & 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The value of timing is robust.}
+The optimal policy and the best fixed threshold use the same values of the
+shot, so any error in $R$ affects both alike; what separates them is only that
+the optimal threshold depends on the clock and on the situation. This is worth
+0.015 points per chance, about 1.5 points every 100 chances, with a narrow
+interval, and it hardly moves with the constraint (0.015--0.019). Most of it
+comes from the clock: with the seconds alone ($k = 1$) it is still 0.011 (E7).
+The myopic rule does worse than a fixed 1.08 because its threshold, the value of
+a typical shot taken, ignores that waiting has a cost.
+
+\paragraph{The gain over the players is an upper bound.}
+Taken literally, 0.125 points per chance would mean that NBA teams leave 12.5
+points every 100 chances on the court by waiting too long. But this gain rests
+on the values of shots that players chose not to take. Without the constraint
+it grows to 0.222 (an offence worth 1.277 points per chance, far above any NBA
+team), because the unconstrained policy would shoot in 60\% of the states of the
+cells where players shoot in fewer than 5\%, trusting a predicted 1.32 points.
+As the constraint tightens the gain falls steadily but does not vanish (0.092 at
+20\%). Part of the residual may be real, since players are more selective than
+the threshold; part is not, because selection bias acts inside the allowed
+states too, and a policy chosen by maximising estimates picks the states where
+the estimates happen to be too high (the \emph{optimiser's curse}). We read
+0.11--0.13 as an upper bound on what the players lose, and 0.015 as the
+robust value of timing.
+
+\subsection{E6: the decisions in front of other judges}
+\label{sec:exp-judges}
+
+E5 judges every policy with the model that produced it, and a policy that
+maximises a model is the best according to that model. Here the decisions face
+two other judges.
+
+\paragraph{First judge: the points actually scored.}
+The optimal policy was never played, but in many states the players did, by
+chance, what it advises, and in many they did the opposite. For every state
+$s$ with an allowed shot (50\,579), $Y(s)$ is the number of points the chance
+actually scored from $s$ on; the advice is held out (thresholds from the other
+80 games). The model advises to shoot in 44\% of these states and the players
+follow the advice in 63\%. The raw groups are not comparable (the model advises
+to shoot where $R$ is high, the players shoot where they see an opportunity), so
+we compare like with like: within 30 strata (6 bands of the clock $\times$ 5
+fifths of the propensity), how much more the chance scored when the player shot
+than when he waited, separately where the model says shoot and where it says
+wait. If the advice is right, shooting must pay more, relative to waiting, where
+the model says shoot: a \emph{difference in differences}.
+\begin{itemize}
+  \item Where the model says shoot, shooting scored $+0.223$ points more than
+  waiting [0.194; 0.254]; where it says wait, $+0.016$ [$-0.015$; 0.046], no
+  difference. The difference in differences is $\mathbf{+0.207}$
+  [0.169; 0.247], and it is the same when the strata also fix the decile of $R$.
+  It holds early in the clock as well, where the model shoots much more often
+  than the players: $+0.281$ [0.093; 0.489] with 21--24 seconds left and
+  $+0.238$ [0.085; 0.380] with 17--20. There, a wait against the advice ends
+  2--4 seconds later with a worse shot or, about one time in ten, with a
+  turnover, and scores 0.16--0.24 points less than the shot passed up
+  (\TR, Sec.~9.1).
+  \item With the predicted values in place of the actual points the same quantity
+  would be $+0.305$: the model gets the direction right, but the actual
+  advantage is about two thirds of the predicted one. When players go against
+  the advice they score more than predicted ($+0.037$ [0.014; 0.060] when they
+  shoot against a ``wait''): they see things the state does not record.
+  \item The value of waiting under the players' own continuation is calibrated
+  on the 205\,893 states in which they waited (actual minus predicted $+0.005$
+  [$-0.012$; 0.021]), and so is $R$ on the actual shots ($+0.001$).
+\end{itemize}
+
+\paragraph{Second judge: other shot models.}
+We solve the Bellman equation with four values of the shot: the selected forest
+(20/5), the logistic regression, the forest with the best log-loss (10/5) and
+the forest without player information (M0), and evaluate every policy under
+every value of the shot (Table~\ref{tab:cross}; the row decides, the column
+judges). The diagonal, each model judging itself, is optimistic.
+
+\begin{table}[H]
+\centering
+\caption{E6: points per chance (held-out games) of the optimal policy computed
+with the row's $R$, judged with the column's $R$. Last column: difference in
+differences of each policy's advice on the actual points.}
+\label{tab:cross}
+\small
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{4}{c}{Judged with} & Actual points \\
+\cmidrule(lr){2-5}
+Policy computed with & Forest 20/5 & Logistic & Forest 10/5 & Forest M0 & (DiD) \\
+\midrule
+Forest 20/5 (selected)      & \textbf{1.181} & 1.153 & 1.185 & 1.178 & 0.207 \\
+Logistic regression         & 1.155 & \textbf{1.184} & 1.156 & 1.157 & 0.197 \\
+Forest 10/5 (best log-loss) & 1.178 & 1.147 & \textbf{1.188} & 1.176 & 0.207 \\
+Forest M0 (no players)      & 1.174 & 1.152 & 1.179 & \textbf{1.185} & 0.208 \\
+\midrule
+NBA players                 & 1.056 & 1.055 & 1.056 & 1.057 & -- \\
+Log-loss of the judge       & 1.176 & 1.205 & 1.174 & 1.179 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four models agree where they can be checked (mean $R$ on the actual shots
+1.208--1.210; players 1.055--1.057 under every judge) and disagree on the shots
+not taken. A \emph{clearly worse predictor gives clearly worse decisions}: the
+logistic regression decides differently in 18\% of the states and loses
+0.025--0.032 points per chance under the forests, about twice the value of
+timing. \emph{Between predictors of similar accuracy the decisions barely move}:
+the forests 10/5 and 20/5 disagree in 6\% of the states and lose 0.003 under each
+other; the player information (M0 to M2) is worth 0.006--0.007. The actual points
+confirm the direction of every policy (0.197--0.208) but cannot rank them: the
+paired differences from the selected forest are within $\pm 0.01$, with
+intervals of about $\pm 0.06$. For the question of P28 the answer is graded: the
+quality of the predictor matters for the decision when the gap is large, and
+choosing between good predictors by log-loss or by calibration changes the
+decisions by an order of magnitude less.
+
+\subsection{E7: sensitivity of the cells}
+\label{sec:exp-cells}
+
+The cells exist to predict what happens after waiting, so we choose them on that,
+with a rule fixed before looking at the results: on held-out games, the squared
+error between the value of waiting of the cell (under the players'
+continuation) and the points actually scored, in the states where the player
+waited; a configuration replaces the current one only if the whole 95\%
+interval of the paired difference is below zero. We varied $k$ (1 to 24),
+$\alpha$ (1 to 100) and the features and weights. Three findings: the cells
+predict little of what follows a wait (0.07--0.13\% of the error of a constant
+prediction: a chance that goes on can still end with 0, 2 or 3 points), but
+paired comparisons resolve differences of a few ten-thousandths; $\alpha$ does
+not matter; $k = 16$, $k = 24$ and the defence weighted twice are measurably
+better than the start, and the last, the best, is adopted. Across all thirteen
+configurations the conclusions hold: threshold with 12 seconds left
+1.129--1.133, value of timing 0.011--0.016, gain over the players 0.125--0.132.
+Adding the players on the court to the value of waiting (hyper-roles, line-ups,
+shooting skill of the five attackers) does not pass the rule with a correction
+for multiple tests (\TR, Sec.~11).
+
+\subsection{E8: borderline decisions and the shot with the defender on him}
+\label{sec:exp-borderline}
+
+The advice compares two estimates, and when $R$ and $C$ are close it rests on
+details: refitting the forest with another random seed moves $R$ by $\pm 0.05$
+(5th to 95th percentile). With the margin $m = R - C$, we call a decision
+\emph{borderline} when $|m| < 0.05$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_borderline.png}
+\caption{E8. (a) Distance of the 50\,579 states with an allowed shot from the
+threshold, $m = R - C$; shaded, the borderline band $|m| < 0.05$. (b) Share of
+borderline states by seconds left.}
+\label{fig:borderline}
+\end{figure}
+
+\paragraph{How many, and how much they are worth.}
+One state in five with an allowed shot is borderline (20.0\%, Figure~\ref{fig:borderline}),
+slightly more late in the clock (22\% in the last eight seconds) and inside
+the arc against a packed defence (27\%). By the performance difference
+lemma~\cite{kakade2002}, the gap between the optimal policy and the players can
+be computed along the chances actually played. In every state in which the
+player did the opposite of the advice the loss is $|m|$: waiting when $R > C$
+loses $R - C$, shooting when $R < C$ loses $C - R$, with $C$ the value of
+waiting and then playing optimally; in the other states the loss is 0. The
+losses are summed within each chance (a chance can contain several departures:
+a player who waits for three seconds against the advice to shoot counts three
+times) and then averaged over the 21\,012 chances, those without departures
+included. The result, 0.1247 points per chance, is the gap of E5 found by a
+different route. Borderline states are a quarter of the players'
+departures from the advice but carry only 4.3\% of the gap; states with $|m|
+\ge 0.20$ carry 55\%. Conversely, two thirds of the disagreements between the
+optimal policy and the fixed threshold 1.08 are borderline: much of the small
+value of timing lies where the model can hardly tell the two actions apart.
+
+\paragraph{The actual points and the noise of the forest.}
+On the actual points (difference in differences of E6), inside the band the
+advice makes no difference ($-0.030$ [$-0.113$; $+0.050$]); outside it, $+0.271$
+[0.219; 0.318], and $+0.356$ where $|m| \ge 0.15$. A forest with another seed
+changes the advice in 4.7\% of the states, 93.7\% of them inside the band: the
+band is where the advice is not reproducible, and the tool reports it as a
+\emph{toss-up}.
+
+\paragraph{The shot with the defender on him.}
+A shot contested at close range can be worth taking because the defender may
+foul. With the closest defender within \SI{2}{ft} (8\,797 states) the
+probability of a foul is 18.5\% and free throws are 23\% of $R$ (4--6\% beyond
+\SI{4}{ft}); $R$ stays at 1.15 and the model advises to shoot in half of these
+states. The predicted fouls do happen (19.5\% predicted, 21.2\% observed on the
+actual shots). A typical case: Jimmy Butler drives with 21 seconds left,
+\SI{13}{ft} from the basket, the defender in contact; probability of a foul
+59\%, $R = 1.33$ against $C = 1.20$, advice ``shoot''; he shot, was fouled and
+went to the line for two free throws. Do players shoot \emph{for} the foul
+beyond what it is worth? At equal $R$ and seconds left they shoot as often when
+a foul is likely as when it is not ($+0.3$ percentage points [$-0.8$; $+1.5$]):
+the value of the foul is part of $R$, and their choices follow $R$.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the model says.}
+The threshold falls as the shot clock runs down, slowly for most of the
+possession and steeply in the last three seconds (Q1), the behaviour of an
+optimal stopping rule, and the players follow it qualitatively. For Q2 there is
+a robust part and a fragile part. Letting the threshold depend on the clock and
+on the situation is worth 0.015 points per chance over the best fixed
+threshold, independently of how far $R$ is trusted. The gain over the players,
+0.11--0.13 with realistic shots, is an upper bound. The actual points support
+both readings: the advice separates the states where shooting paid by 0.21
+points, about two thirds of what the model predicts, and is neutral exactly in
+the band where the model declares itself indifferent.
+
+\paragraph{Prediction and optimisation.}
+The most instructive lesson for a prediction-then-optimisation pipeline is how
+the optimiser interacts with the errors of the predictor. A predictive model is
+reliable where it has seen data; an optimiser looks for the highest predicted
+values, and so goes precisely where the prediction is least verified. Here this
+produced an implausible gain of 0.22 points per chance. The remedy, a second
+model of how usual a decision is and a constraint that keeps the optimiser where
+the first model can be checked, applies whenever decisions are learned from the
+choices of other decision makers. Comparing policies that share the same
+estimates, and judging them with other models and with real outcomes, gives
+conclusions that do not depend on the estimates being right. For the predictor
+itself, the criterion that matters is the one the decision uses (the calibration
+of $R$), although among good predictors the choice changes the decisions only
+by thousandths of a point.
+
+\paragraph{Early in the clock: seven seconds or less?}
+The disagreement at the start of the clock has a basketball reading. In the
+mid-2000s the Phoenix Suns of Mike D'Antoni built their offense on attacking
+before the defence is set, an idea summed up by the title of a book on that
+team, \emph{Seven Seconds or Less}~\cite{mccallum2006}. Our results do not
+support shooting early as such: the threshold is highest at the start of the
+possession (1.17 points), so the optimal policy is more demanding early, not
+less. They support a narrower version of the idea: when a good shot is already
+there in the first seconds, take it. In 2015--16 the players passed up such a
+shot in 30\% of the states with an allowed shot and 17--20 seconds left; the
+wait then produced, a few seconds later, a worse shot or a turnover, and
+0.16--0.24 points less than the shot given up (Sec.~\ref{sec:exp-judges}). A fixed
+rule such as ``early in the possession we run the set'' is therefore dominated
+by a rule that checks, case by case, whether the shot available is worth more
+than waiting. The set is not worthless, since the early waits score 0.05--0.10
+points more than predicted, but it is worth less than the good shot passed up.
+The league has since moved towards faster play, and the same analysis on a
+recent season could show whether the gap at the start of the clock has
+narrowed; the tracking data it needs are not public.
+
+\paragraph{Limits.}
+\begin{itemize}
+  \item \textbf{Exogenous dynamics.} The transitions describe how NBA teams
+  continued their possessions: the model says \emph{when} to shoot given the
+  observed style of play, not \emph{how} to play. The value of waiting is a
+  mean over the cell and does not see a specific opportunity, such as an open
+  team-mate under the basket.
+  \item \textbf{Selection bias and extrapolation.} Inside the allowed states the
+  value of the shots not taken is still unverified; the forests cannot go beyond
+  the range of the data, and the tool warns when a configuration is far from
+  it.
+  \item \textbf{Information of the players.} Players see things the state does
+  not record, which is why the real advantage of the advice is two thirds of the
+  predicted one.
+  \item \textbf{Data.} 100 of the about 630 public games of a single season,
+  from an unofficial mirror; sparse cells at the two ends of the clock; one
+  mean value for all offensive rebounds; heights but no wingspans.
+\end{itemize}
+
+\paragraph{Extension: from points to wins.}
+The real objective of a team is to win, not to score. With $W(d, T)$ the
+probability of winning given a score margin $d$ and $T$ seconds left, the
+reward becomes $R^W(s) = \sum_o p_o(s)\, W(d + g_o, T')$, with $g_o$ the points of
+outcome $o$, and Eq.~\eqref{eq:bellman} is unchanged. Because $W$ is non-linear
+in $d$, a team that trails by three late in a game would prefer a less likely
+three to a likely two. Our model already separates prediction from decision:
+the score and the time left do not improve the shot model (E2), so the game
+context would enter only through $W$. Estimating $W$ and the stopping regions
+it implies is left as an extension.
+
+\paragraph{Extension: a threshold that knows the players on the court.}
+The model is asymmetric: $R$ knows the player who shoots now, while the value of
+waiting $C$ knows only the clock and the situation, not who will receive the
+ball after a pass. With good shooters around the ball handler a pass is more
+likely to find a good shot, so the threshold should be higher; with poor ones,
+lower. The simplest version shifts all the thresholds of a chance by a
+correction that depends on the line-up,
+\begin{equation}
+  \text{shoot if } R(s) \ge C_\tau(c) + \delta(\ell),
+\end{equation}
+where $\ell$ is the skill of the five attackers (shooting percentages by zone of
+the ball handler and of the team-mates, assist rates) and $\delta$ is estimated,
+on other games, as the part of the error of the cells ($Y - C^{\text{obs}}$) that
+these variables predict. The effects have a basketball reading: waiting is
+worth more when the ball handler passes well ($+0.017$ points per standard
+deviation of his assist rate) and when the attackers shoot well from mid-range
+($+0.018$ and $+0.022$) or the team-mates from three ($+0.020$), and less when the
+team-mates finish at the rim ($-0.022$), probably big men who take space near the
+basket. $\delta$ is small (standard deviation 0.049) but changes the advice in
+7.4\% of the states with an allowed shot. Three signals point the same way, none
+of them decisive under the rules fixed in advance: the skill lowers the error of
+the value of waiting on held-out games ($-1.58 \times 10^{-3}$ [$-2.94$; $-0.30$],
+as much as all twelve clusters add to the seconds alone), but it is one of four
+attempts and would not survive a correction for multiple tests; on the actual
+points the difference in differences of E6 rises from 0.207 to 0.224, an
+increase of $+0.017$ [$-0.003$; $+0.039$]; and the states whose advice changes
+move in the right direction (shooting pays $+0.18$ in those moved to
+\emph{shoot}, $+0.08$ in those moved to \emph{wait}), a comparison chosen after
+seeing the data. The extension is therefore not adopted, but it is the only
+player information that points consistently in one direction, and the sample
+is what is missing: with 200 games the interval of the increase would shrink
+from $\pm 0.021$ to about $\pm 0.015$, probably enough to confirm an effect of
+this size (\TR, Sec.~11.6).
+
+% =====================================================================
+\section{Contributions and use of AI}
+\label{sec:contrib}
+
+\paragraph{Contributions.}
+The problem and the whole project were developed together. If we want to trace
+the main concepts and ideas back to one of us:
+\begin{itemize}
+  \item \textbf{Raffaele De Matteis:} the random sample of games with a fixed
+  seed and declared exclusion criteria; the five outcomes of a shot, with the
+  value of an offensive rebound; the shooting skill of the player by zone,
+  shrunk towards the league and computed without the game being evaluated; the
+  time on the ball; the finding that the game context does not improve the shot
+  model, so that the win probability changes only the reward; the propensity
+  constraint, against an optimiser that goes where the model is wrong; the
+  players on the court in the value of waiting and the corrected
+  threshold, tested and not adopted; the borderline decisions and the placebo
+  with another seed; the \emph{toss-up} and \emph{unusual shot} advice of the
+  tool.
+  \item \textbf{Michele Ravaioli:} the chance, rather than the possession, as
+  the unit of the decision; the state taken before the reset of the clock to
+  14 seconds; the player hyper-roles; the cells as situation $\times$ second,
+  with the reward kept state by state; the choice of the cells by a measured
+  criterion on held-out games (the defence with weight 2); the smoothing of the
+  transitions across nearby seconds; the points actually scored as a judge
+  (difference in differences, bootstrap over games), which check the direction
+  of the advice rather than its value, because of the counterfactual limit; the doubt on the fouls that led to the check of the fouls measured at
+  the whistle; the sought foul with the defender on the shooter; the analysis
+  of the early clock (``seven seconds or less'').
+\end{itemize}
+
+\paragraph{Use of AI tools.}
+We used Claude (Anthropic) as an assistant for writing and testing code. The
+research questions, the modelling choices and the decision rules of the
+experiments were discussed and decided by us; we ran every script and every
+experiment on our own machine, and every number in the report comes from those
+runs.
+
+% =====================================================================
+\begin{thebibliography}{9}\small
+\bibitem{tr} R.~De Matteis and M.~Ravaioli, \emph{Shoot or Wait? Optimal stopping
+  in a basketball possession from NBA tracking data. Technical report}, 2026,
+  in the repository (\texttt{report/technical\_report.pdf}).
+\bibitem{cervone2016} D.~Cervone, A.~D'Amour, L.~Bornn and K.~Goldsberry, A
+  multiresolution stochastic process model for predicting basketball
+  possession outcomes, \emph{Journal of the American Statistical Association}
+  111(514), 585--599, 2016. doi:10.1080/01621459.2016.1141685
+\bibitem{skinner2012} B.~Skinner, The problem of shot selection in basketball,
+  \emph{PLoS ONE} 7(1), e30776, 2012. doi:10.1371/journal.pone.0030776
+\bibitem{goldman2011} M.~Goldman and J.~M.~Rao, Allocative and dynamic
+  efficiency in NBA decision making, \emph{MIT Sloan Sports Analytics
+  Conference}, Boston, 2011.
+\bibitem{kakade2002} S.~Kakade and J.~Langford, Approximately optimal
+  approximate reinforcement learning, \emph{Proc.\ 19th International Conference
+  on Machine Learning (ICML)}, 267--274, 2002.
+\bibitem{guidelines} \emph{Artificial Intelligence and Decision Making: Team
+  Projects --- Guidelines and Project Catalogue}, course material, A.Y.\ 2026/27.
+\bibitem{sportvu} K.~Linou, \emph{NBA-Player-Movements}, GitHub repository (raw
+  SportVU logs, NBA 2015--16). \url{https://github.com/linouk23/NBA-Player-Movements}
+\bibitem{pbp} S.~Datta, \emph{nba-alt-awards}, GitHub repository
+  (play-by-play, NBA 2015--16). \url{https://github.com/sumitrodatta/nba-alt-awards}
+\bibitem{kaggle} \emph{NBA Players} (Kaggle user \texttt{justinas}), Kaggle data
+  set. \url{https://www.kaggle.com/datasets/justinas/nba-players-data}
+\bibitem{mccallum2006} J.~McCallum, \emph{Seven Seconds or Less: My Season on
+the Bench with the Runnin' and Gunnin' Phoenix Suns}, Touchstone, New York,
+2006.
+\end{thebibliography}
+
+\end{document}

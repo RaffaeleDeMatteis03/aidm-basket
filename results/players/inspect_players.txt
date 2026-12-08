@@ -1,0 +1,364 @@
+
+========================================================================
+1. PLAY-BY-PLAY: COLONNE E CONTENUTO
+========================================================================
+File: data\raw\pbp\2015-16_pbp.csv
+Colonne (34):
+   Unnamed: 0, EVENTMSGACTIONTYPE, EVENTMSGTYPE, EVENTNUM
+   GAME_ID, HOMEDESCRIPTION, NEUTRALDESCRIPTION, PCTIMESTRING
+   PERIOD, PERSON1TYPE, PERSON2TYPE, PERSON3TYPE
+   PLAYER1_ID, PLAYER1_NAME, PLAYER1_TEAM_ABBREVIATION, PLAYER1_TEAM_CITY
+   PLAYER1_TEAM_ID, PLAYER1_TEAM_NICKNAME, PLAYER2_ID, PLAYER2_NAME
+   PLAYER2_TEAM_ABBREVIATION, PLAYER2_TEAM_CITY, PLAYER2_TEAM_ID, PLAYER2_TEAM_NICKNAME
+   PLAYER3_ID, PLAYER3_NAME, PLAYER3_TEAM_ABBREVIATION, PLAYER3_TEAM_CITY
+   PLAYER3_TEAM_ID, PLAYER3_TEAM_NICKNAME, SCORE, SCOREMARGIN
+   VISITORDESCRIPTION, WCTIMESTRING
+
+Colonne utili assenti: nessuna
+
+Righe: 568,333   partite: 1,230
+Eventi per tipo: 1 canestro 94,065, 2 tiro sbagliato 113,984, 3 tiro libero 57,469, 4 rimbalzo 127,964, 5 palla persa 35,383, 6 fallo 51,325, 7 violazione 2,206, 8 sostituzione 55,030, 9 timeout 16,508, 10 palla a due 2,079, 11 ? 55, 12 inizio periodo 5,010, 13 fine periodo 5,009, 18 ? 2,246
+
+Controllo delle colonne PLAYER2 / PLAYER3 ("testo" = la descrizione nomina l'azione):
+   azione                                 eventi  con testo  colonna piena  testo e colonna  colonna senza testo
+   Assist sui canestri                    94,065     54,831         54,831          100.0%                    0
+   Stoppate sui tiri sbagliati           113,984     12,193         12,193          100.0%                    0
+   Recuperi sulle palle perse             35,383     19,303         19,303          100.0%                    0
+   Giocatore che entra (sostituzioni)     55,030     55,030         55,030          100.0%                    0
+   Giocatore che subisce il fallo         51,325     51,003         49,892           97.6%                  132
+   ("testo e colonna" = quota degli eventi con il testo che hanno anche la colonna piena: deve essere vicina al 100%)
+
+PLAYER1_NAME presente: 517,980 righe con id e nome del giocatore
+
+Tipo di tiro (EVENTMSGACTIONTYPE) su canestri e tiri sbagliati, i 25 piu' frequenti:
+      1   98,201  MISS MIDDLETON 13' JUMP SHOT
+      5   17,810  FAVORS BLOCK (1 BLK) MISS CARTER-WILLIAMS 1' LAYUP
+     42   13,066  CARTER-WILLIAMS 1' DRIVING LAYUP (2 PTS)
+     79   12,255  MISS PARKER 17' PULLUP JUMP SHOT
+     78    5,247  HOOD 4' FLOATING JUMP SHOT (7 PTS) (BURKE 1 AST)
+      3    4,529  GOBERT 5' HOOK SHOT (2 PTS)
+     80    4,459  JOHNSON BLOCK (1 BLK) MISS BUTLER 17' STEP BACK JUMP SHOT
+     97    4,214  MISS BOOKER 2' TIP LAYUP SHOT
+     41    3,617  ANTETOKOUNMPO 1' RUNNING LAYUP (10 PTS)
+     47    3,567  MISS FAVORS 5' TURNAROUND JUMP SHOT
+     98    3,262  MCDERMOTT 1' CUTTING LAYUP SHOT (2 PTS) (GIBSON 1 AST)
+      7    3,179  GOBERT DUNK (8 PTS) (HAYWARD 1 AST)
+     63    2,950  NETO 4' FADEAWAY JUMPER (2 PTS)
+     75    2,221  HARRELL BLOCK (1 BLK) MISS BURKE 4' DRIVING FINGER ROLL LAYUP
+    101    2,213  HOOD 4' DRIVING FLOATING JUMP SHOT (5 PTS)
+     72    1,967  VALANCIUNAS 2' PUTBACK LAYUP (2 PTS)
+     44    1,924  ANTETOKOUNMPO 2' REVERSE LAYUP (2 PTS)
+     46    1,848  BAZEMORE 21' RUNNING JUMP SHOT (4 PTS) (SCHRODER 2 AST)
+     66    1,783  HAYWARD 11' JUMP BANK SHOT (15 PTS) (NETO 7 AST)
+     58    1,765  PLUMLEE 5' TURNAROUND HOOK SHOT (4 PTS)
+     86    1,638  HOOD 10' TURNAROUND FADEAWAY (11 PTS)
+    108    1,507  THOMPSON CUTTING DUNK SHOT (2 PTS) (PATTERSON 2 AST)
+     52    1,488  PLUMLEE ALLEY OOP DUNK (6 PTS) (MIDDLETON 1 AST)
+     73    1,435  HAYWARD 3' DRIVING REVERSE LAYUP (18 PTS)
+     49    1,408  MISS LYLES DRIVING DUNK PLUMLEE BLOCK (2 BLK)
+
+Tiri con la distanza scritta nel testo (es. 25'): 89.7%
+Giocatori diversi nel play-by-play: 1,113
+
+========================================================================
+2. TRACKING: NOMI E RUOLI DEI GIOCATORI
+========================================================================
+File JSON in data\raw\tracking: 100
+Giocatori diversi negli elenchi delle squadre: 434  -> scritto data\processed\players_tracking.csv
+Ruoli dichiarati: G 150, F 142, C 50, G-F 32, F-C 30, C-F 18, F-G 12
+Giocatori con piu' di un ruolo dichiarato tra le partite: 28
+Giocatori in piu' di una squadra (scambiati): 2
+
+========================================================================
+3. CAMPIONE: TIRATORI E DIFENSORI PIU' VICINI
+========================================================================
+Stati: 227,357   tiri (compresi i falli su tiro): 17,155
+   handler_id: mancante in 0 tiri
+   def1_id: mancante in 0 tiri
+Tiratori diversi: 408   difensori piu' vicini diversi: 410
+Tiri per tiratore: mediana 32, 90-esimo percentile 96, massimo 191
+
+========================================================================
+4. PRIMA PROVA DI AGGANCIO PER NOME CON all_seasons.csv
+========================================================================
+Righe della stagione 2015-16: 476   nomi ripetuti: 0
+Agganciati usando il nome del tracking dove quello del play-by-play non bastava: 0
+ATTENZIONE, nomi Kaggle agganciati a piu' id:
+ player_id           name        kaggle_name
+       299 Glenn Robinson Glenn Robinson III
+    203922 Glenn Robinson Glenn Robinson III
+
+Giocatori con un nome: 735; agganciati subito: 476 (64.8%)
+Solo quelli presenti nei nostri tiri (come tiratori o difensori): 411 su 411
+Quota dei tiri del campione con il tiratore agganciato: 100.0%
+Quota dei tiri del campione con il difensore piu' vicino agganciato: 100.0%
+Id del campione senza nessun nome: 0 (0 tiri, 0 difesi)
+
+Non agganciati: 259 (prima quelli con piu' tiri nel campione).
+Per ognuno, i 3 nomi Kaggle ancora liberi piu' simili:
+          2  Byron Scott                                     tiri    0  difesi    0  ->  -
+          3  Grant Long                                      tiri    0  difesi    0  ->  -
+          9  Sedale Threatt                                  tiri    0  difesi    0  ->  -
+         12  Chris King                                      tiri    0  difesi    0  ->  -
+         17  Clyde Drexler                                   tiri    0  difesi    0  ->  -
+         21  Greg Anthony                                    tiri    0  difesi    0  ->  -
+         22  Rik Smits                                       tiri    0  difesi    0  ->  -
+         23  Dennis Rodman                                   tiri    0  difesi    0  ->  -
+         24  Keith Jennings                                  tiri    0  difesi    0  ->  -
+         28  Doug West                                       tiri    0  difesi    0  ->  -
+         29  Jim McIlvaine                                   tiri    0  difesi    0  ->  -
+         30  Richard Dumas                                   tiri    0  difesi    0  ->  -
+         31  Lorenzo Williams                                tiri    0  difesi    0  ->  -
+         35  Eric Riley                                      tiri    0  difesi    0  ->  -
+         36  Sarunas Marciulionis                            tiri    0  difesi    0  ->  -
+         37  Greg Graham                                     tiri    0  difesi    0  ->  -
+         38  Brad Lohaus                                     tiri    0  difesi    0  ->  -
+         42  Monty Williams                                  tiri    0  difesi    0  ->  -
+         43  Chris Whitney                                   tiri    0  difesi    0  ->  -
+         47  Wayman Tisdale                                  tiri    0  difesi    0  ->  -
+         51  Mahmoud Abdul-Rauf                              tiri    0  difesi    0  ->  -
+         52  Micheal Williams                                tiri    0  difesi    0  ->  -
+         53  Mario Elie                                      tiri    0  difesi    0  ->  -
+         54  Dickey Simpkins                                 tiri    0  difesi    0  ->  -
+         55  Marty Conlon                                    tiri    0  difesi    0  ->  -
+         56  Gary Payton                                     tiri    0  difesi    0  ->  -
+         57  Doug Christie                                   tiri    0  difesi    0  ->  -
+         61  Carl Herrera                                    tiri    0  difesi    0  ->  -
+         63  Michael Smith                                   tiri    0  difesi    0  ->  -
+         64  Sam Perkins                                     tiri    0  difesi    0  ->  -
+         65  Greg Minor                                      tiri    0  difesi    0  ->  -
+         66  Marques Bragg                                   tiri    0  difesi    0  ->  -
+         67  Tom Hammonds                                    tiri    0  difesi    0  ->  -
+         70  Steve Kerr                                      tiri    0  difesi    0  ->  -
+         71  Pooh Richardson                                 tiri    0  difesi    0  ->  -
+         72  Kenny Anderson                                  tiri    0  difesi    0  ->  -
+         76  Cedric Ceballos                                 tiri    0  difesi    0  ->  -
+         77  Doug Overton                                    tiri    0  difesi    0  ->  -
+         78  LaSalle Thompson                                tiri    0  difesi    0  ->  -
+         80  Ken Norman                                      tiri    0  difesi    0  ->  -
+         82  Bill Wennington                                 tiri    0  difesi    0  ->  -
+         84  Latrell Sprewell                                tiri    0  difesi    0  ->  -
+         85  Brent Price                                     tiri    0  difesi    0  ->  -
+         88  Steve Scheffler                                 tiri    0  difesi    0  ->  -
+         89  Nick Van Exel                                   tiri    0  difesi    0  ->  -
+         93  Hubert Davis                                    tiri    0  difesi    0  ->  -
+         95  Mark Bryant                                     tiri    0  difesi    0  ->  -
+         96  Detlef Schrempf                                 tiri    0  difesi    0  ->  -
+         97  Ronnie Grandison                                tiri    0  difesi    0  ->  -
+         98  Nick Anderson                                   tiri    0  difesi    0  ->  Chuck Hayes
+        100  Tim Legler                                      tiri    0  difesi    0  ->  -
+        101  Scott Skiles                                    tiri    0  difesi    0  ->  -
+        103  Todd Day                                        tiri    0  difesi    0  ->  -
+        104  Benoit Benjamin                                 tiri    0  difesi    0  ->  -
+        105  Dan Majerle                                     tiri    0  difesi    0  ->  -
+        107  Dale Ellis                                      tiri    0  difesi    0  ->  -
+        109  Robert Horry                                    tiri    0  difesi    0  ->  -
+        111  LaPhonso Ellis                                  tiri    0  difesi    0  ->  -
+        112  Dontonio Wingfield                              tiri    0  difesi    0  ->  -
+        114  Harold Miner                                    tiri    0  difesi    0  ->  -
+        116  David Wood                                      tiri    0  difesi    0  ->  -
+        117  Jeff Malone                                     tiri    0  difesi    0  ->  -
+        120  Steven Smith                                    tiri    0  difesi    0  ->  -
+        121  Patrick Ewing                                   tiri    0  difesi    0  ->  -
+        122  Fred Roberts                                    tiri    0  difesi    0  ->  -
+        123  Robert Pack                                     tiri    0  difesi    0  ->  -
+        124  Vlade Divac                                     tiri    0  difesi    0  ->  -
+        128  David Benoit                                    tiri    0  difesi    0  ->  -
+        129  Dino Radja                                      tiri    0  difesi    0  ->  -
+        132  Dwayne Morton                                   tiri    0  difesi    0  ->  -
+        133  David Wesley                                    tiri    0  difesi    0  ->  -
+        134  Kevin Johnson                                   tiri    0  difesi    0  ->  -
+        136  P.J. Brown                                      tiri    0  difesi    0  ->  -
+        137  Vernon Maxwell                                  tiri    0  difesi    0  ->  -
+        138  Anthony Avent                                   tiri    0  difesi    0  ->  -
+        140  Donald Royal                                    tiri    0  difesi    0  ->  -
+        141  Anthony Tucker                                  tiri    0  difesi    0  ->  -
+        143  Terry Dehere                                    tiri    0  difesi    0  ->  -
+        145  Tracy Murray                                    tiri    0  difesi    0  ->  -
+        146  Jud Buechler                                    tiri    0  difesi    0  ->  -
+        147  Jalen Rose                                      tiri    0  difesi    0  ->  -
+        149  Michael Adams                                   tiri    0  difesi    0  ->  -
+        154  Adrian Caldwell                                 tiri    0  difesi    0  ->  -
+        156  Antoine Carr                                    tiri    0  difesi    0  ->  -
+        157  Derek Harper                                    tiri    0  difesi    0  ->  -
+        160  Tim Breaux                                      tiri    0  difesi    0  ->  -
+        164  Chris Childs                                    tiri    0  difesi    0  ->  -
+        165  Hakeem Olajuwon                                 tiri    0  difesi    0  ->  -
+        166  Ron Harper                                      tiri    0  difesi    0  ->  -
+        168  Chris Mills                                     tiri    0  difesi    0  ->  -
+        170  Joe Kleine                                      tiri    0  difesi    0  ->  -
+        173  Keith Askins                                    tiri    0  difesi    0  ->  -
+        174  John Battle                                     tiri    0  difesi    0  ->  -
+        175  Alton Lister                                    tiri    0  difesi    0  ->  -
+        176  Antonio Harvey                                  tiri    0  difesi    0  ->  -
+        178  Olden Polynice                                  tiri    0  difesi    0  ->  -
+        179  Bryant Stith                                    tiri    0  difesi    0  ->  -
+        180  John Crotty                                     tiri    0  difesi    0  ->  -
+        181  Kenny Smith                                     tiri    0  difesi    0  ->  -
+        182  Billy Owens                                     tiri    0  difesi    0  ->  -
+        183  Bison Dele                                      tiri    0  difesi    0  ->  -
+        185  Chris Webber                                    tiri    0  difesi    0  ->  -
+        187  Terry Cummings                                  tiri    0  difesi    0  ->  -
+        189  B.J. Tyler                                      tiri    0  difesi    0  ->  -
+        190  Duane Causwell                                  tiri    0  difesi    0  ->  -
+        192  Dennis Scott                                    tiri    0  difesi    0  ->  -
+        193  Anthony Mason                                   tiri    0  difesi    0  ->  -
+        194  Anthony Bowie                                   tiri    0  difesi    0  ->  -
+        195  Lee Mayberry                                    tiri    0  difesi    0  ->  -
+        197  Scott Burrell                                   tiri    0  difesi    0  ->  -
+        198  Danny Ferry                                     tiri    0  difesi    0  ->  -
+        199  Reggie Williams                                 tiri    0  difesi    0  ->  -
+        201  Chris Dudley                                    tiri    0  difesi    0  ->  -
+        202  Gary Grant                                      tiri    0  difesi    0  ->  -
+        203  Nate McMillan                                   tiri    0  difesi    0  ->  -
+        204  Jeff Hornacek                                   tiri    0  difesi    0  ->  -
+        208  Sam Cassell                                     tiri    0  difesi    0  ->  -
+        209  Dell Curry                                      tiri    0  difesi    0  ->  -
+        210  Terrell Brandon                                 tiri    0  difesi    0  ->  -
+        211  Eric Mobley                                     tiri    0  difesi    0  ->  -
+        212  Yinka Dare                                      tiri    0  difesi    0  ->  -
+        213  Antonio Davis                                   tiri    0  difesi    0  ->  -
+        216  Brian Shaw                                      tiri    0  difesi    0  ->  -
+        219  Vinny Del Negro                                 tiri    0  difesi    0  ->  -
+        223  Bill Curley                                     tiri    0  difesi    0  ->  -
+        224  Eddie Jones                                     tiri    0  difesi    0  ->  -
+        226  Antonio Lang                                    tiri    0  difesi    0  ->  -
+        228  Adam Keefe                                      tiri    0  difesi    0  ->  -
+        229  James Edwards                                   tiri    0  difesi    0  ->  -
+        234  Khalid Reeves                                   tiri    0  difesi    0  ->  -
+        236  Kevin Edwards                                   tiri    0  difesi    0  ->  -
+        239  Darrick Martin                                  tiri    0  difesi    0  ->  -
+        240  Brooks Thompson                                 tiri    0  difesi    0  ->  -
+        241  Darrin Hancock                                  tiri    0  difesi    0  ->  -
+        243  Aaron McKie                                     tiri    0  difesi    0  ->  -
+        244  Dee Brown                                       tiri    0  difesi    0  ->  -
+        246  Greg Anderson                                   tiri    0  difesi    0  ->  -
+        247  Joe Dumars                                      tiri    0  difesi    0  ->  -
+        248  George Lynch                                    tiri    0  difesi    0  ->  -
+        251  Sean Elliott                                    tiri    0  difesi    0  ->  -
+        252  Karl Malone                                     tiri    0  difesi    0  ->  -
+        255  Grant Hill                                      tiri    0  difesi    0  ->  -
+        258  Brian Grant                                     tiri    0  difesi    0  ->  -
+        262  Michael Cage                                    tiri    0  difesi    0  ->  -
+        265  Harvey Grant                                    tiri    0  difesi    0  ->  -
+        270  Horace Grant                                    tiri    0  difesi    0  ->  -
+        271  Johnny Newman                                   tiri    0  difesi    0  ->  -
+        273  Duane Ferrell                                   tiri    0  difesi    0  ->  -
+        275  Allan Houston                                   tiri    0  difesi    0  ->  -
+        278  Stacey Augmon                                   tiri    0  difesi    0  ->  -
+        279  Charles Jones                                   tiri    0  difesi    0  ->  -
+        280  Felton Spencer                                  tiri    0  difesi    0  ->  -
+        281  Scott Williams                                  tiri    0  difesi    0  ->  -
+        283  Lindsey Hunter                                  tiri    0  difesi    0  ->  -
+        285  Greg Grant                                      tiri    0  difesi    0  ->  -
+        287  Eric Leckner                                    tiri    0  difesi    0  ->  -
+        288  Armen Gilliam                                   tiri    0  difesi    0  ->  -
+        289  Ledell Eackles                                  tiri    0  difesi    0  ->  -
+        291  Ed Pinckney                                     tiri    0  difesi    0  ->  -
+        292  Anthony Miller                                  tiri    0  difesi    0  ->  -
+        293  Charles Smith                                   tiri    0  difesi    0  ->  -
+        296  Rick Fox                                        tiri    0  difesi    0  ->  -
+        297  Alonzo Mourning                                 tiri    0  difesi    0  ->  -
+        302  Mookie Blaylock                                 tiri    0  difesi    0  ->  -
+        304  John Stockton                                   tiri    0  difesi    0  ->  -
+        305  Robert Parish                                   tiri    0  difesi    0  ->  -
+        306  Steve Colter                                    tiri    0  difesi    0  ->  -
+        308  Derrick Alston                                  tiri    0  difesi    0  ->  -
+        310  Bobby Hurley                                    tiri    0  difesi    0  ->  -
+        313  Vern Fleming                                    tiri    0  difesi    0  ->  -
+        316  Richard Manning                                 tiri    0  difesi    0  ->  -
+        317  John Starks                                     tiri    0  difesi    0  ->  -
+        320  Jamie Watson                                    tiri    0  difesi    0  ->  -
+        321  Scott Haskin                                    tiri    0  difesi    0  ->  -
+        323  Greg Foster                                     tiri    0  difesi    0  ->  -
+        324  Anthony Peeler                                  tiri    0  difesi    0  ->  -
+        328  Rick Mahorn                                     tiri    0  difesi    0  ->  -
+        330  Danny Manning                                   tiri    0  difesi    0  ->  -
+        333  Kevin Gamble                                    tiri    0  difesi    0  ->  -
+        335  Willie Anderson                                 tiri    0  difesi    0  ->  -
+        339  Tom Gugliotta                                   tiri    0  difesi    0  ->  -
+        340  Kevin Pritchard                                 tiri    0  difesi    0  ->  -
+        341  Joe Wolf                                        tiri    0  difesi    0  ->  -
+        342  Andy Toolson                                    tiri    0  difesi    0  ->  -
+        344  Dana Barros                                     tiri    0  difesi    0  ->  -
+        345  Terry Porter                                    tiri    0  difesi    0  ->  -
+        346  Doug Edwards                                    tiri    0  difesi    0  ->  -
+        348  Mitchell Butler                                 tiri    0  difesi    0  ->  -
+        349  Mark Jackson                                    tiri    0  difesi    0  ->  -
+        351  Stacey King                                     tiri    0  difesi    0  ->  -
+        353  Darrell Armstrong                               tiri    0  difesi    0  ->  -
+        355  Vincent Askew                                   tiri    0  difesi    0  ->  -
+        356  Chris Morris                                    tiri    0  difesi    0  ->  -
+        357  Greg Sutton                                     tiri    0  difesi    0  ->  -
+        358  Anfernee Hardaway                               tiri    0  difesi    0  ->  -
+        359  Chucky Brown                                    tiri    0  difesi    0  ->  Chuck Hayes
+        361  Clifford Robinson                               tiri    0  difesi    0  ->  -
+        363  Christian Laettner                              tiri    0  difesi    0  ->  -
+        364  Rex Chapman                                     tiri    0  difesi    0  ->  -
+        365  Derrick McKey                                   tiri    0  difesi    0  ->  -
+        368  Dwayne Schintzius                               tiri    0  difesi    0  ->  -
+        369  Charlie Ward                                    tiri    0  difesi    0  ->  -
+        371  Terry Mills                                     tiri    0  difesi    0  ->  -
+        375  Isaiah Rider                                    tiri    0  difesi    0  ->  -
+        376  Eric Montross                                   tiri    0  difesi    0  ->  -
+        378  Craig Ehlo                                      tiri    0  difesi    0  ->  -
+        380  Tony Smith                                      tiri    0  difesi    0  ->  -
+        383  Kendall Gill                                    tiri    0  difesi    0  ->  -
+        384  Calbert Cheaney                                 tiri    0  difesi    0  ->  -
+        386  Elliot Perry                                    tiri    0  difesi    0  ->  -
+        389  Toni Kukoc                                      tiri    0  difesi    0  ->  -
+        390  Sasha Danilovic                                 tiri    0  difesi    0  ->  -
+        393  Rod Strickland                                  tiri    0  difesi    0  ->  -
+        399  Sean Rooks                                      tiri    0  difesi    0  ->  -
+        400  Derek Strong                                    tiri    0  difesi    0  ->  -
+        402  Jon Koncak                                      tiri    0  difesi    0  ->  -
+        404  Kevin Duckworth                                 tiri    0  difesi    0  ->  -
+        406  Shaquille O'Neal                                tiri    0  difesi    0  ->  -
+        412  Sharone Wright                                  tiri    0  difesi    0  ->  -
+        416  Willie Burton                                   tiri    0  difesi    0  ->  -
+        417  Sam Mitchell                                    tiri    0  difesi    0  ->  -
+        418  Scott Brooks                                    tiri    0  difesi    0  ->  -
+        420  Jayson Williams                                 tiri    0  difesi    0  ->  -
+        422  Avery Johnson                                   tiri    0  difesi    0  ->  -
+        423  Chris Gatling                                   tiri    0  difesi    0  ->  -
+        426  Terry Davis                                     tiri    0  difesi    0  ->  -
+        428  Sherman Douglas                                 tiri    0  difesi    0  ->  -
+        431  Shawn Kemp                                      tiri    0  difesi    0  ->  -
+        432  Pete Chilcutt                                   tiri    0  difesi    0  ->  -
+        433  Buck Williams                                   tiri    0  difesi    0  ->  Chuck Hayes
+        434  Tony Dumas                                      tiri    0  difesi    0  ->  -
+        435  Carlos Rogers                                   tiri    0  difesi    0  ->  -
+        436  Juwan Howard                                    tiri    0  difesi    0  ->  -
+        438  Robert Werdann                                  tiri    0  difesi    0  ->  -
+        440  Zan Tabak                                       tiri    0  difesi    0  ->  -
+        441  Lamond Murray                                   tiri    0  difesi    0  ->  -
+        442  Pervis Ellison                                  tiri    0  difesi    0  ->  -
+        445  Wesley Person                                   tiri    0  difesi    0  ->  -
+        446  Lucious Harris                                  tiri    0  difesi    0  ->  -
+        448  Bo Outlaw                                       tiri    0  difesi    0  ->  -
+        452  Vin Baker                                       tiri    0  difesi    0  ->  -
+        456  Chuck Person                                    tiri    0  difesi    0  ->  Chuck Hayes
+        457  Andrew Lang                                     tiri    0  difesi    0  ->  -
+        458  Howard Eisley                                   tiri    0  difesi    0  ->  -
+        460  Trevor Ruffin                                   tiri    0  difesi    0  ->  -
+        461  Popeye Jones                                    tiri    0  difesi    0  ->  -
+        462  J.R. Reid                                       tiri    0  difesi    0  ->  -
+        467  Jason Kidd                                      tiri    0  difesi    0  ->  -
+        468  Jon Barry                                       tiri    0  difesi    0  ->  -
+        469  Jamal Mashburn                                  tiri    0  difesi    0  ->  -
+        470  Doc Rivers                                      tiri    0  difesi    0  ->  -
+        474  Stefano Rusconi                                 tiri    0  difesi    0  ->  -
+        475  Doug Smith                                      tiri    0  difesi    0  ->  -
+        511  Melvin Booker                                   tiri    0  difesi    0  ->  -
+        671  Donnie Boyce                                    tiri    0  difesi    0  ->  -
+        673  Alan Henderson                                  tiri    0  difesi    0  ->  -
+        684  Loren Meyer                                     tiri    0  difesi    0  ->  -
+        703  Kurt Thomas                                     tiri    0  difesi    0  ->  -
+     101236  Charles Hayes                                   tiri    0  difesi    0  ->  Chuck Hayes
+
+Nomi Kaggle 2015-16 non usati: 1
+   Chuck Hayes
+
+Scritto data\processed\player_name_match.csv
+
+========================================================================

@@ -1,0 +1,56 @@
+Variabili (17): dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, n_off_near_rim, n_def_near_rim, off_best_dist_rim, reb_edge, shooter_p_zone, touch_sec
+
+============================================================
+1. Tiro disponibile
+============================================================
+Distanza massima ammessa (percentile 99.5% dei tiri): 28.4 ft
+Stati totali:                      227,357
+  has_ball = 1:                    90.9%
+  frontcourt = 1:                  73.7%
+  distanza entro il limite:        47.5%
+  tiro disponibile (tutte e tre):  42.3%  (96,124 stati)
+
+Controllo sui tiri veri (17,155 istanti di tiro):
+  has_ball = 1:     98.3%
+  frontcourt = 1:   99.9%
+  disponibili:      97.7%  (deve essere vicino al 100%: se no, le regole sono troppo severe)
+
+Addestramento e previsione (5 gruppi di partite)... 1 2 3 4 5 fatto.
+
+============================================================
+2. Valore del tiro R(s) negli stati con tiro disponibile (random forest)
+============================================================
+count    96124.000
+mean         1.138
+std          0.201
+min          0.595
+25%          0.987
+50%          1.105
+75%          1.272
+max          2.725
+
+============================================================
+3. Per cronometro dei 24: stati in cui si e' tirato vs non tirato
+============================================================
+       count_no_tiro  count_tiro  mean_no_tiro  mean_tiro
+clock                                                    
+0-4             3229        1893         1.036      1.117
+4-8             9394        2846         1.046      1.140
+8-12           18528        3798         1.088      1.165
+12-16          24707        3806         1.123      1.194
+16-20          18628        2504         1.175      1.281
+20-24           4884        1907         1.258      1.421
+
+============================================================
+4. Differenza tra i due modelli (R_rf - R_log) negli stati disponibili
+============================================================
+count    96124.000
+mean         0.059
+std          0.164
+min         -1.747
+25%         -0.044
+50%          0.053
+75%          0.156
+max          0.820
+
+File scritto: data\processed\states_scored.csv

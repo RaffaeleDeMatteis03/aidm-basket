@@ -1,0 +1,28 @@
+== Dataset size (must be unchanged: 21351 chances, 227357 states, 15736 shots)
+chances 21351   states 227357   shots 15736   FG 2-pt 48.60%   FG 3-pt 35.91%
+
+== Rebounds after a missed shot (play-by-play, all matched and unmatched misses)
+  miss_oreb                        2682
+  miss_dreb                        6680
+  miss_no_rebound                  81
+  miss_team_rebound                1029
+  miss_oreb_putback_out_of_order   429
+
+== Missed shots in the dataset: 8649
+  with a rebound 8607   oreb = 1: 2371 (27.5% of those with a rebound)   NaN: 42
+  team rebounds 887   (offensive 491, defensive 396)
+  oreb share counting player rebounds only: 24.4%
+  oreb filled on other outcomes (must be 0): 0
+  chances whose states disagree on oreb (must be 0): 0
+
+== Coherence with the next chance in the dataset (same game and period)
+  oreb = 1: next chance of the same team in 1900 / 2371 (80.1%); no next chance in the period: 84
+  oreb = 0: next chance of the other team in 5949 / 6236 (95.4%); no next chance in the period: 113
+  oreb = 1 misses followed by their chance (prev_chance_id points to them): 1823 / 2371
+  chances with after_oreb = 1: 1997   of which with prev_chance_id: 1823
+
+== oreb share by distance of the shot (misses with a rebound)
+  0-6 ft     39.7%   (2131 misses)
+  6-16 ft    26.3%   (1885 misses)
+  16-23 ft   20.4%   (2202 misses)
+  > 23 ft    24.3%   (2389 misses)

@@ -1,0 +1,64 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  partite: 100  stati di attesa: 205,893
+Configurazioni: 13  (vincolo di propensione 0.05)
+Punti reali medi dopo un'attesa: 1.0307; errore quadratico di una previsione costante: 1.0819
+Controllo: cluster della base contro mdp_states_k12.csv, indice di Rand corretto = 1.0000 (1 = stessa suddivisione)
+  base (k=12, alpha=20)    fatto (1.2 min)
+  k=1 (solo secondi)       fatto (1.7 min)
+  k=8                      fatto (2.6 min)
+  k=16                     fatto (4.2 min)
+  k=24                     fatto (7.5 min)
+  alpha=1                  fatto (9.4 min)
+  alpha=5                  fatto (11.3 min)
+  alpha=50                 fatto (13.2 min)
+  alpha=100                fatto (15.1 min)
+  B solo palla             fatto (17.1 min)
+  C + spaziature           fatto (19.2 min)
+  D difesa x2              fatto (21.4 min)
+  E posizione x2           fatto (23.5 min)
+
+========================================================================
+2. Criterio: errore di C_oss sui punti reali (partite escluse, stati di attesa)
+========================================================================
+                        k  alpha  errore quadratico  diff. dalla base  IC diff lo  IC diff hi  errore ridotto vs k=1 (%)  punti reali - C_oss  celle <30
+configurazione                                                                                                                                          
+base (k=12, alpha=20)  12   20.0            1.08060           0.00000     0.00000     0.00000                    0.07278              0.00331    0.29861
+k=1 (solo secondi)      1   20.0            1.08138           0.00079     0.00061     0.00099                    0.00000              0.00516    0.00000
+k=8                     8   20.0            1.08066           0.00006    -0.00002     0.00015                    0.06700              0.00324    0.18750
+k=16                   16   20.0            1.08003          -0.00057    -0.00071    -0.00042                    0.12508              0.00482    0.27604
+k=24                   24   20.0            1.08007          -0.00052    -0.00071    -0.00033                    0.12124              0.00482    0.32465
+alpha=1                12    1.0            1.08061           0.00001    -0.00003     0.00005                    0.07172              0.00420    0.29861
+alpha=5                12    5.0            1.08060           0.00000    -0.00003     0.00004                    0.07244              0.00398    0.29861
+alpha=50               12   50.0            1.08061           0.00002    -0.00003     0.00006                    0.07123              0.00233    0.29861
+alpha=100              12  100.0            1.08065           0.00005    -0.00004     0.00015                    0.06780              0.00115    0.29861
+B solo palla           12   20.0            1.08068           0.00008    -0.00010     0.00026                    0.06518              0.00275    0.19444
+C + spaziature         12   20.0            1.08062           0.00002    -0.00004     0.00010                    0.07067              0.00352    0.29861
+D difesa x2            12   20.0            1.07998          -0.00061    -0.00080    -0.00043                    0.12939              0.00527    0.23958
+E posizione x2         12   20.0            1.08058          -0.00001    -0.00019     0.00017                    0.07396              0.00338    0.23958
+
+Regola: si cambia la base solo se l'intervallo della differenza e' tutto sotto 0.
+Configurazioni migliori della base: k=16, k=24, D difesa x2
+
+========================================================================
+3. Conclusioni di E3/E4 per ogni configurazione (fuori campione)
+========================================================================
+                       soglia 12 s  soglia 4 s  soglia fissa  ottima  ottima - soglia fissa  IC fissa lo  IC fissa hi  ottima - osservata
+configurazione                                                                                                                           
+base (k=12, alpha=20)       1.1319      1.0757          1.08  1.1850                 0.0137       0.0133       0.0140              0.1281
+k=1 (solo secondi)          1.1324      1.0769          1.08  1.1891                 0.0113       0.0110       0.0117              0.1320
+k=8                         1.1324      1.0759          1.08  1.1854                 0.0138       0.0134       0.0143              0.1284
+k=16                        1.1286      1.0727          1.08  1.1809                 0.0151       0.0146       0.0155              0.1251
+k=24                        1.1289      1.0738          1.08  1.1811                 0.0154       0.0150       0.0159              0.1252
+alpha=1                     1.1315      1.0738          1.08  1.1845                 0.0133       0.0130       0.0137              0.1285
+alpha=5                     1.1316      1.0742          1.08  1.1845                 0.0134       0.0130       0.0138              0.1283
+alpha=50                    1.1323      1.0781          1.08  1.1862                 0.0141       0.0137       0.0145              0.1279
+alpha=100                   1.1329      1.0816          1.08  1.1876                 0.0146       0.0142       0.0151              0.1278
+B solo palla                1.1330      1.0795          1.10  1.1836                 0.0159       0.0154       0.0164              0.1267
+C + spaziature              1.1323      1.0761          1.08  1.1857                 0.0135       0.0132       0.0139              0.1290
+D difesa x2                 1.1287      1.0720          1.08  1.1805                 0.0149       0.0145       0.0153              0.1249
+E posizione x2              1.1328      1.0791          1.08  1.1833                 0.0156       0.0151       0.0161              0.1272
+
+Scritto results\blockB\e6_sensitivity_all.csv  (tempo 23.5 min)

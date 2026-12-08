@@ -1,0 +1,10 @@
+handler_speed mancanti sostituite con la mediana (3.0 ft/s): 157
+Tiri esclusi per posizione incompatibile (pos_incompatible = 1): 114
+Modello del tiro: 17,041 tiri, 17 variabili: dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, n_off_near_rim, n_def_near_rim, off_best_dist_rim, reb_edge, shooter_p_zone, touch_sec
+Modello di propensione: 96,525 stati con tiro disponibile, variabili: dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, sec_with_ball
+Rarita': 151,845 momenti veri con la palla nella meta' campo d'attacco; riferimento 30,000, controllo 5,000. Distanza media dai 10 piu' simili: mediana 1.06, 95% 1.77, 99% 2.44
+
+FT% 0.771  V_oreb 1.040  distanza massima di tiro 28.4 ft
+Soglie C: 25 secondi x 12 cluster (da results\phase3\thresholds_k12_p0.05.csv)
+Transizioni: (25, 12, 14); giocatori nel menu: 475
+Scritto results\tool\tool_model.joblib (30.2 MB)

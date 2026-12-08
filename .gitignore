@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# What is NOT in the repository. Everything listed here is downloaded or
+# rebuilt by the scripts: see "What is not in the repository" in README.md.
+# ---------------------------------------------------------------------------
+
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data: downloaded (data/raw, about 11 GB) or built by the pipeline (data/processed)
+data/raw/*
+data/processed/
+data/synthetic/
+*.part
+# ...except the list of the 100 games of the sample (a few KB), kept as a reference
+!data/raw/games_used.csv
+
+# Large intermediate results, rebuilt by the scripts that write them
+results/phase2/oof_predictions*.csv
+results/phase3/mdp_states_k*.csv
+results/phase3/propensity.csv
+results/players/ablation_logloss_per_shot.csv
+results/tool/tool_model.joblib
+results/tool/sim_cells.joblib
+# downloaded from stats.nba.com by src/tool_online.py
+results/tool/players_*.csv
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Office lock files and editor backups
+~$*
+*.bak
+*~

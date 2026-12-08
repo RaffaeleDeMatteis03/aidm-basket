@@ -1,0 +1,156 @@
+============================================================
+DATASET DEI TIRI _noreb
+============================================================
+handler_speed mancanti sostituite con la mediana (3.0 ft/s): 157
+Tiri esclusi per posizione incompatibile (pos_incompatible = 1): 114
+Righe: 17,041   partite: 100
+Classi: {'missed_dreb': 6246, 'missed_oreb': 2346, 'made': 6687, 'and_one': 376, 'fouled': 1386}
+Tiri sbagliati: 8,592   rimbalzo offensivo: 2,346 (27.3%)   senza rimbalzo: 42
+FT% stimata: 0.771  (2456/3184 liberi)
+V_oreb (da oreb_value.py): 1.040 punti
+Variabili (11): dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean
+
+release_method:
+release_method
+rim                 15100
+tracking             1377
+fallback              555
+pbp_time                5
+tracking_reset14        4
+
+Addestramento (5 fold per partita)... logistica fatta... random forest fatta.
+
+============================================================
+METRICHE (fuori campione, per partita)
+============================================================
+modello                 nullo  logistica  random_forest
+log_loss               1.2964     1.2128          1.183
+brier                  0.6857     0.6534         0.6434
+AUC_canestro           0.4933     0.6104         0.6149
+AUC_fallo              0.4915      0.776         0.8119
+AUC_oreb               0.4882      0.566         0.6084
+AUC_oreb_sugli_errori  0.4901     0.6035         0.6241
+punti_previsti_medi    1.2379     1.2086           1.21
+punti_osservati_medi   1.2085     1.2085         1.2085
+RMSE_punti             1.0605     1.0227         1.0212
+
+============================================================
+CALIBRAZIONE PER DECILI (previsto vs osservato)
+============================================================
+
+logistica - canestro
+        n  previsto  osservato
+bin                           
+0    1705     0.261      0.299
+1    1704     0.314      0.339
+2    1704     0.340      0.342
+3    1704     0.362      0.361
+4    1704     0.383      0.390
+5    1704     0.405      0.383
+6    1704     0.431      0.400
+7    1704     0.467      0.427
+8    1704     0.530      0.537
+9    1704     0.650      0.667
+
+logistica - fallo
+        n  previsto  osservato
+bin                           
+0    1705     0.004      0.004
+1    1704     0.008      0.005
+2    1704     0.017      0.018
+3    1704     0.033      0.021
+4    1704     0.062      0.077
+5    1704     0.100      0.115
+6    1704     0.134      0.144
+7    1704     0.167      0.160
+8    1704     0.208      0.215
+9    1704     0.303      0.275
+
+logistica - rimbalzo_off
+        n  previsto  osservato
+bin                           
+0    1705     0.084      0.087
+1    1704     0.105      0.115
+2    1704     0.115      0.123
+3    1704     0.123      0.112
+4    1704     0.130      0.141
+5    1704     0.138      0.141
+6    1704     0.147      0.160
+7    1704     0.157      0.134
+8    1704     0.171      0.177
+9    1704     0.208      0.186
+
+logistica - punti
+        n  previsto  osservato
+bin                           
+0    1705     0.850      0.961
+1    1704     0.957      0.963
+2    1704     1.028      1.032
+3    1704     1.098      1.104
+4    1704     1.170      1.111
+5    1704     1.242      1.210
+6    1704     1.309      1.273
+7    1704     1.377      1.332
+8    1704     1.455      1.467
+9    1704     1.602      1.632
+
+random_forest - canestro
+        n  previsto  osservato
+bin                           
+0    1705     0.268      0.290
+1    1704     0.311      0.336
+2    1704     0.336      0.332
+3    1704     0.357      0.364
+4    1704     0.377      0.390
+5    1704     0.398      0.396
+6    1704     0.422      0.413
+7    1704     0.454      0.424
+8    1704     0.517      0.482
+9    1704     0.709      0.718
+
+random_forest - fallo
+        n  previsto  osservato
+bin                           
+0    1705     0.004      0.002
+1    1704     0.008      0.002
+2    1704     0.013      0.008
+3    1704     0.026      0.018
+4    1704     0.059      0.049
+5    1704     0.100      0.092
+6    1704     0.141      0.142
+7    1704     0.175      0.178
+8    1704     0.210      0.214
+9    1704     0.298      0.329
+
+random_forest - rimbalzo_off
+        n  previsto  osservato
+bin                           
+0    1705     0.068      0.070
+1    1704     0.097      0.089
+2    1704     0.109      0.108
+3    1704     0.117      0.134
+4    1704     0.126      0.116
+5    1704     0.134      0.146
+6    1704     0.144      0.137
+7    1704     0.157      0.146
+8    1704     0.176      0.178
+9    1704     0.247      0.252
+
+random_forest - punti
+        n  previsto  osservato
+bin                           
+0    1705     0.847      0.930
+1    1704     0.963      1.016
+2    1704     1.032      1.033
+3    1704     1.093      1.079
+4    1704     1.148      1.120
+5    1704     1.210      1.245
+6    1704     1.279      1.269
+7    1704     1.356      1.326
+8    1704     1.465      1.398
+9    1704     1.707      1.669
+Grafico salvato: results\phase2\reliability_noreb.png
+
+Contributo del rimbalzo offensivo a R (random forest): media 0.143, 10%-90%: 0.093-0.198 punti
+
+File scritti in results\phase2/

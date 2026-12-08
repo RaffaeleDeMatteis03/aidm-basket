@@ -1,0 +1,121 @@
+========================================================================
+IPER-RUOLI DEI GIOCATORI (k-means)
+========================================================================
+Giocatori nelle statistiche: 476; usati per stimare i gruppi (almeno 300 minuti): 391
+
+Variabili (standardizzate):
+   usg_pct     quota dei possessi della squadra conclusi dal giocatore (Kaggle)
+   ast_pct     quota dei canestri dei compagni su suo assist (Kaggle)
+   three_rate  quota dei suoi tiri presi da 3
+   rim_rate    quota dei suoi tiri presi al ferro
+   ft_rate     tiri liberi tentati per tiro dal campo
+   tov36       palle perse ogni 36 minuti
+   oreb_pct    quota dei rimbalzi offensivi presi quando e' in campo (Kaggle)
+   dreb_pct    quota dei rimbalzi difensivi presi quando e' in campo (Kaggle)
+   stl36       recuperi ogni 36 minuti
+   blk36       stoppate ogni 36 minuti
+   pf36        falli commessi ogni 36 minuti
+   height_cm   altezza in cm (Kaggle)
+
+Valori mancanti tra i giocatori usati: 0
+Coppie di variabili piu' correlate (le variabili "da lungo" si muovono insieme, quindi la taglia pesa piu' delle altre):
+   oreb_pct    dreb_pct    +0.76
+   rim_rate    oreb_pct    +0.76
+   ast_pct     tov36       +0.73
+   dreb_pct    height_cm   +0.72
+   three_rate  oreb_pct    -0.72
+   three_rate  rim_rate    -0.71
+   oreb_pct    blk36       +0.70
+   oreb_pct    height_cm   +0.69
+
+========================================================================
+CONFRONTO TRA I VALORI DI k
+========================================================================
+inerzia = distanza quadratica media dal centroide (in deviazioni standard al quadrato);
+silhouette, stabilita' (ARI bootstrap) e somiglianza con G/F/C (ARI) vanno da 0 a 1;
+quota minima = quota dei tiri del campione nel gruppo con meno tiri;
+_mescolate = stesse misure con le colonne mescolate a caso (nessuna struttura).
+ k  inerzia  silhouette  stabilita  gruppo_min  simile_GFC  quota_min_tiri  quota_min_difesi  silhouette_mescolate  stabilita_mescolate
+ 3    6.543       0.248      0.933          93       0.231           0.262             0.245                 0.078                0.203
+ 4    5.875       0.208      0.876          66       0.265           0.107             0.179                 0.077                0.233
+ 5    5.522       0.174      0.643          50       0.286           0.098             0.152                 0.075                0.253
+ 6    5.234       0.144      0.617          46       0.214           0.094             0.143                 0.075                0.320
+
+========================================================================
+PROFILI DEI GRUPPI (medie dei giocatori usati; gruppi in ordine di altezza)
+========================================================================
+
+k = 3
+      players  shot_share  usg_pct  ast_pct  three_rate  rim_rate  ft_rate  tov36  oreb_pct  dreb_pct  stl36  blk36  pf36  height_cm  pos_G  pos_F  pos_C
+role                                                                                                                                                     
+0          93        0.35     0.23     0.27        0.30      0.28     0.26   2.81      0.02      0.12   1.34   0.33  2.65     191.51   0.88   0.10   0.00
+1         174        0.39     0.17     0.10        0.43      0.25     0.20   1.57      0.03      0.13   1.12   0.47  2.93     199.65   0.48   0.47   0.03
+2         124        0.26     0.19     0.09        0.07      0.50     0.37   1.98      0.10      0.22   0.99   1.48  4.03     209.78   0.01   0.54   0.44
+   gruppo 0: James Harden, Gordon Hayward, Kemba Walker, Khris Middleton
+   gruppo 1: Trevor Ariza, Marcus Morris, Kentavious Caldwell-Pope, Joe Johnson
+   gruppo 2: Giannis Antetokounmpo, Andre Drummond, Paul Millsap, Karl-Anthony Towns
+
+k = 4
+      players  shot_share  usg_pct  ast_pct  three_rate  rim_rate  ft_rate  tov36  oreb_pct  dreb_pct  stl36  blk36  pf36  height_cm  pos_G  pos_F  pos_C
+role                                                                                                                                                     
+0          90        0.33     0.23     0.27        0.30      0.28     0.26   2.84      0.02      0.12   1.34   0.33  2.64     191.37   0.89   0.09   0.00
+1         143        0.30     0.17     0.11        0.45      0.24     0.19   1.53      0.03      0.12   1.13   0.41  2.86     197.91   0.59   0.39   0.00
+2          92        0.26     0.21     0.11        0.19      0.34     0.25   1.97      0.07      0.20   1.06   1.04  3.60     208.09   0.02   0.74   0.22
+3          66        0.11     0.17     0.07        0.02      0.62     0.46   1.90      0.11      0.22   0.96   1.71  4.23     210.51   0.00   0.39   0.61
+   gruppo 0: James Harden, Gordon Hayward, Kemba Walker, Khris Middleton
+   gruppo 1: Trevor Ariza, Marcus Morris, Kentavious Caldwell-Pope, Joe Johnson
+   gruppo 2: Giannis Antetokounmpo, Paul Millsap, Al Horford, Karl-Anthony Towns
+   gruppo 3: Andre Drummond, DeAndre Jordan, Dwight Howard, Tristan Thompson
+
+k = 5
+      players  shot_share  usg_pct  ast_pct  three_rate  rim_rate  ft_rate  tov36  oreb_pct  dreb_pct  stl36  blk36  pf36  height_cm  pos_G  pos_F  pos_C
+role                                                                                                                                                     
+0          87        0.33     0.23     0.27        0.30      0.28     0.26   2.85      0.02      0.11   1.35   0.32  2.62     191.29   0.91   0.07   0.00
+1         111        0.23     0.17     0.11        0.47      0.20     0.18   1.54      0.02      0.11   1.12   0.36  2.82     196.45   0.71   0.27   0.00
+2          84        0.20     0.18     0.09        0.32      0.33     0.24   1.62      0.05      0.17   1.11   0.72  3.28     204.92   0.10   0.82   0.06
+3          50        0.15     0.23     0.12        0.08      0.37     0.28   2.37      0.08      0.22   1.07   1.34  3.82     209.75   0.00   0.58   0.40
+4          59        0.10     0.16     0.07        0.02      0.63     0.47   1.81      0.11      0.22   0.93   1.72  4.22     210.39   0.00   0.41   0.59
+   gruppo 0: James Harden, Gordon Hayward, Kemba Walker, Khris Middleton
+   gruppo 1: Trevor Ariza, Marcus Morris, Kentavious Caldwell-Pope, Joe Johnson
+   gruppo 2: Al Horford, PJ Tucker, Tobias Harris, Serge Ibaka
+   gruppo 3: Giannis Antetokounmpo, Draymond Green, Paul Millsap, Karl-Anthony Towns
+   gruppo 4: Andre Drummond, DeAndre Jordan, Dwight Howard, Tristan Thompson
+
+k = 6
+      players  shot_share  usg_pct  ast_pct  three_rate  rim_rate  ft_rate  tov36  oreb_pct  dreb_pct  stl36  blk36  pf36  height_cm  pos_G  pos_F  pos_C
+role                                                                                                                                                     
+0          70        0.17     0.19     0.21        0.35      0.26     0.21   2.29      0.02      0.10   1.25   0.26  2.90     190.75   0.91   0.06   0.00
+1          46        0.22     0.26     0.30        0.28      0.30     0.30   3.17      0.03      0.13   1.52   0.40  2.53     192.49   0.85   0.15   0.00
+2          82        0.16     0.16     0.10        0.50      0.18     0.17   1.41      0.02      0.11   1.00   0.39  2.75     198.34   0.63   0.34   0.00
+3          82        0.21     0.18     0.09        0.32      0.34     0.25   1.61      0.05      0.16   1.15   0.69  3.19     204.47   0.13   0.78   0.06
+4          53        0.15     0.22     0.12        0.08      0.37     0.27   2.31      0.08      0.22   1.03   1.35  3.84     209.91   0.00   0.58   0.40
+5          58        0.09     0.16     0.07        0.02      0.64     0.48   1.80      0.11      0.22   0.94   1.72  4.24     210.34   0.00   0.41   0.59
+   gruppo 0: Khris Middleton, CJ McCollum, Monta Ellis, Evan Fournier
+   gruppo 1: James Harden, Gordon Hayward, Kemba Walker, Kyle Lowry
+   gruppo 2: Trevor Ariza, Marcus Morris, Kentavious Caldwell-Pope, Joe Johnson
+   gruppo 3: Andrew Wiggins, Al Horford, PJ Tucker, Tobias Harris
+   gruppo 4: Giannis Antetokounmpo, Paul Millsap, Karl-Anthony Towns, Brook Lopez
+   gruppo 5: Andre Drummond, DeAndre Jordan, Dwight Howard, Tristan Thompson
+
+========================================================================
+VARIANTI SULLE STATISTICHE FISICHE
+========================================================================
+uguale_principale = ARI con i gruppi principali (1 = identici); altezze in cm, media per gruppo
+                                        variante  k  stabilita  uguale_principale          altezze_gruppi
+                      con il peso (13 variabili)  3      0.918              0.924             191 200 210
+                      con il peso (13 variabili)  4      0.869              0.882         191 198 208 211
+                      con il peso (13 variabili)  5      0.691              0.877     191 197 205 210 210
+                      con il peso (13 variabili)  6      0.606              0.700 191 192 197 206 210 210
+   senza altezza (11, solo statistiche di gioco)  3      0.954              0.871             192 200 210
+   senza altezza (11, solo statistiche di gioco)  4      0.843              0.851         192 199 208 210
+   senza altezza (11, solo statistiche di gioco)  5      0.641              0.645     192 199 200 209 210
+   senza altezza (11, solo statistiche di gioco)  6      0.596              0.565 192 193 199 200 209 210
+blocchi attacco/difesa/fisico con lo stesso peso  3      0.882              0.599             190 202 210
+blocchi attacco/difesa/fisico con lo stesso peso  4      0.857              0.621         189 199 208 211
+blocchi attacco/difesa/fisico con lo stesso peso  5      0.672              0.406     190 190 201 209 211
+blocchi attacco/difesa/fisico con lo stesso peso  6      0.614              0.464 188 191 201 201 210 210
+Gruppi principali, altezze: k=3: 192 200 210; k=4: 191 198 208 211; k=5: 191 196 205 210 210; k=6: 191 192 198 204 210 210
+
+Controllo del file salvato: iper-ruoli riassegnati uguali (k = 6): 100.0%
+
+Scritti data/processed/player_roles.csv, results\players\roles_scan.csv, results\players\roles_profiles.csv, results\players\roles_models.joblib

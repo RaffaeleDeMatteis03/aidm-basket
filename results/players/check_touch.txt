@@ -1,0 +1,35 @@
+========================================================================
+SECONDI CON LA PALLA E FALLI: CONTROLLO
+========================================================================
+
+1. touch_sec per esito (e metodo con cui e' trovato l'istante finale)
+                          tiri  touch_medio  quota_0  quota_3piu  palla_in_mano  dist_media  metodo_traiettoria
+esito                                                                                                          
+and-one                    376        2.380    0.253       0.348          1.000       6.606                 1.0
+canestro senza fallo      6687        2.157    0.283       0.294          1.000      11.989                 1.0
+fallo senza canestro      1386        2.482    0.223       0.367          0.807       6.790                 0.0
+sbagliato, rimb. attacco  2346        2.387    0.306       0.330          1.000      13.161                 1.0
+sbagliato, rimb. difesa   6246        2.323    0.275       0.323          1.000      15.822                 1.0
+
+2. Solo canestri localizzati con la traiettoria (stesso metodo per tutti):
+   quota di and-one per secondi con la palla
+
+   tutti: 7,063 canestri, 376 and-one
+   secondi:       0       1       2     3-4      5+
+   canestri:   1986    2063     920    1077    1017
+   and-one:    4.8%    5.0%    5.1%    6.2%    6.3%
+
+   vicino al canestro (<= 6 ft): 3,006 canestri, 240 and-one
+   secondi:       0       1       2     3-4      5+
+   canestri:    739     958     428     476     405
+   and-one:    5.3%    8.9%    8.4%    9.2%    8.9%
+
+   lontano (> 6 ft): 4,057 canestri, 136 and-one
+   secondi:       0       1       2     3-4      5+
+   canestri:   1247    1105     492     601     612
+   and-one:    4.5%    1.6%    2.2%    3.8%    4.6%
+
+3. AUC di touch_sec da solo (0,5 = nessuna informazione):
+   and-one contro canestro senza fallo (traiettoria)    0.529
+     ... solo vicino al canestro                        0.545
+   fallo senza canestro contro tiri senza fallo         0.543  (metodi diversi)

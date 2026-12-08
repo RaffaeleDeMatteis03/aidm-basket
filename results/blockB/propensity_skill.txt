@@ -1,0 +1,31 @@
+
+====================================================================
+Abilita' del portatore nella propensione: confronto (random forest, 5 gruppi di partite)
+====================================================================
+Stati con tiro disponibile: 96,525   con tiro preso: 17,155 (17.8%)
+Portatori con statistiche di tiro: 100.0%
+Quota di stati con tiro preso per quinto di abilita' del portatore nella zona:
+                    stati  p_zona  tiro_preso
+quinto di abilita'                           
+0                   19305   0.340       0.109
+1                   19305   0.361       0.131
+2                   19305   0.383       0.132
+3                   19305   0.410       0.138
+4                   19305   0.517       0.378
+
+Addestramento... senza abilita' fatta... con abilita' fatta.
+
+                        log-loss    Brier     AUC
+senza abilita'            0.2669   0.0842  0.9192
+con abilita'              0.2674   0.0844  0.9191
+
+Differenza di log-loss (con - senza abilita'): +0.0005  [+0.0001; +0.0009]
+Regola: le variabili (abilita') si adottano solo se l'intervallo e' tutto sotto 0 -> NON adottare
+
+Effetto sul vincolo (quota di stati e di tiri veri ammessi):
+  min 0.01: senza abilita' stati 0.716 tiri 0.997 | con abilita' stati 0.722 tiri 0.997
+  min 0.02: senza abilita' stati 0.647 tiri 0.994 | con abilita' stati 0.651 tiri 0.994
+  min 0.05: senza abilita' stati 0.536 tiri 0.984 | con abilita' stati 0.539 tiri 0.985
+  min 0.10: senza abilita' stati 0.440 tiri 0.961 | con abilita' stati 0.442 tiri 0.962
+  min 0.20: senza abilita' stati 0.321 tiri 0.884 | con abilita' stati 0.322 tiri 0.886
+Stati che cambiano lato rispetto al 5%: 2.1%

@@ -1,0 +1,14 @@
+Stagione 2025-26: 582 giocatori con almeno un tiro.
+  al ferro         colonne del sito: Restricted Area; media della lega 0.671 (2015-16: 0.610); tentativi 62,253
+  altri tiri da 2  colonne del sito: In The Paint (Non-RA), Mid-Range; media della lega 0.436 (2015-16: 0.398); tentativi 65,933
+  da 3             colonne del sito: Left Corner 3, Right Corner 3, Above the Break 3; media della lega 0.360 (2015-16: 0.354); tentativi 90,945
+
+Controllo a occhio, migliori da 3 (almeno 100 tentativi):
+            name teams  made3  att3   p_3
+    Luke Kennard   LAL  117.0 245.0 0.414
+Bobby Portis Jr.   MIL  135.0 296.0 0.409
+    Jamal Murray   DEN  242.0 560.0 0.408
+     Cam Spencer   MEM  146.0 325.0 0.408
+    Kon Knueppel   CHA  273.0 641.0 0.406
+
+Scritto results\tool\players_2025-26.csv: riaprire l'app per vederli nel menu.

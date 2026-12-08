@@ -1,0 +1,20 @@
+test_two_values passed: [0.92   1.004  1.0628 1.104 ]
+test_two_clusters passed
+test_unavailable_and_empty passed
+test_policy_evaluation passed
+test_absorbing_by_tau passed
+test_state_values passed
+test_uniform (b=3.0, p_stay=1.0) passed: errore massimo 4.6e-11
+test_uniform (b=3.0, p_stay=0.9) passed: errore massimo 1.4e-11
+
+E1 - tiri uniformi su [0, 3], palla persa con prob. 0,1 al secondo
+ tau   V numerico   V esatto   soglia C_tau
+   0       1.5000     1.5000       0.0000
+   1       1.8037     1.8037       1.3500
+   2       1.9392     1.9392       1.6234
+   3       2.0077     2.0077       1.7453
+   5       2.0641     2.0641       1.8397
+  10       2.0879     2.0879       1.8781
+  15       2.0892     2.0892       1.8802
+  20       2.0893     2.0893       1.8804
+  24       2.0893     2.0893       1.8804

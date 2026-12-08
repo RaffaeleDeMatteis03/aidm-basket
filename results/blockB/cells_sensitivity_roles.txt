@@ -1,0 +1,73 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  partite: 100  stati di attesa: 205,893
+Configurazioni: 6  (vincolo di propensione 0.05); riferimento per le differenze: D difesa x2
+Iper-ruolo del portatore (k = 4; 4 = senza ruolo), quota di stati di decisione:
+role
+0    0.524
+1    0.251
+2    0.159
+3    0.066
+Punti reali medi dopo un'attesa: 1.0307; errore quadratico di una previsione costante: 1.0819
+  base (k=12, alpha=20)    fatto (1.0 min)
+  D difesa x2              fatto (1.7 min)
+  D + ruolo portatore      fatto (4.1 min)
+  D k=8 + ruolo portatore  fatto (6.1 min)
+  k=1 (solo secondi)       fatto (6.6 min)
+  solo secondi + ruolo     fatto (7.2 min)
+
+Controllo: indice di Rand corretto tra i cluster di ogni configurazione e quelli di
+mdp_states_k12.csv (1 = stessa suddivisione; deve valere 1 per la configurazione
+usata da build_mdp.py):
+configurazione
+base (k=12, alpha=20)      0.5258
+D difesa x2                1.0000
+D + ruolo portatore        0.5356
+D k=8 + ruolo portatore    0.3017
+k=1 (solo secondi)         0.0000
+solo secondi + ruolo       0.0192
+
+========================================================================
+2. Criterio: errore di C_oss sui punti reali (partite escluse, stati di attesa)
+========================================================================
+                          k  alpha  errore quadratico  diff. dal riferimento  IC diff lo  IC diff hi  errore ridotto vs k=1 (%)  punti reali - C_oss  celle <30
+configurazione                                                                                                                                                 
+base (k=12, alpha=20)    12   20.0            1.08060                0.00061     0.00043     0.00080                    0.07278              0.00331    0.29861
+D difesa x2              12   20.0            1.07998                0.00000     0.00000     0.00000                    0.12939              0.00527    0.23958
+D + ruolo portatore      48   20.0            1.08006                0.00008    -0.00011     0.00028                    0.12234              0.00475    0.42882
+D k=8 + ruolo portatore  32   20.0            1.08086                0.00088     0.00063     0.00116                    0.04786              0.00551    0.32943
+k=1 (solo secondi)        1   20.0            1.08138                0.00140     0.00110     0.00170                    0.00000              0.00516    0.00000
+solo secondi + ruolo      4   20.0            1.08145                0.00146     0.00116     0.00176                   -0.00595              0.00502    0.00000
+
+Stesso confronto al netto della distorsione media (errore - distorsione^2):
+                         errore senza distorsione  diff. senza distorsione  IC sd lo  IC sd hi
+configurazione                                                                                
+base (k=12, alpha=20)                     1.08058                  0.00063   0.00048   0.00080
+D difesa x2                               1.07996                  0.00000   0.00000   0.00000
+D + ruolo portatore                       1.08004                  0.00008  -0.00010   0.00028
+D k=8 + ruolo portatore                   1.08083                  0.00088   0.00063   0.00116
+k=1 (solo secondi)                        1.08136                  0.00140   0.00110   0.00170
+solo secondi + ruolo                      1.08142                  0.00147   0.00116   0.00177
+
+Riferimento: D difesa x2.
+Regola di E7: si cambia solo se l'intervallo della differenza e' tutto sotto 0.
+Regola severa (decisa prima dei risultati per i ruoli): devono essere sotto 0 sia
+l'intervallo della differenza sia quello della differenza senza distorsione.
+Migliori con la regola di E7:   nessuna
+Migliori con la regola severa:  nessuna
+
+========================================================================
+3. Conclusioni di E3/E4 per ogni configurazione (fuori campione)
+========================================================================
+                         soglia 12 s  soglia 4 s  soglia fissa  ottima  ottima - soglia fissa  IC fissa lo  IC fissa hi  ottima - osservata
+configurazione                                                                                                                             
+base (k=12, alpha=20)         1.1319      1.0757          1.08  1.1850                 0.0137       0.0133       0.0140              0.1281
+D difesa x2                   1.1287      1.0720          1.08  1.1805                 0.0149       0.0145       0.0153              0.1249
+D + ruolo portatore           1.1293      1.0740          1.08  1.1796                 0.0156       0.0151       0.0161              0.1249
+D k=8 + ruolo portatore       1.1310      1.0762          1.08  1.1848                 0.0136       0.0132       0.0139              0.1290
+k=1 (solo secondi)            1.1324      1.0769          1.08  1.1891                 0.0113       0.0110       0.0117              0.1320
+solo secondi + ruolo          1.1319      1.0769          1.08  1.1882                 0.0117       0.0113       0.0121              0.1306
+
+Scritto results\blockB\e7_sensitivity_roles.csv  (tempo 7.2 min)

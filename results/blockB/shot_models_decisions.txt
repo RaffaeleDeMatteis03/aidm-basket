@@ -1,0 +1,116 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  azioni: 21,012  partite: 100  cluster: 12  alpha: 20
+Vincolo di propensione (rf) >= 0.05, uguale per tutti gli R
+Stati con tiro ammesso: 50,579
+
+Valore del tiro negli stati ammessi:
+                 mean    std    min    25%    50%    75%    max
+foresta 20/5    1.132  0.213  0.595  0.980  1.100  1.254  2.725
+logistica       1.122  0.227  0.000  0.960  1.089  1.280  3.411
+foresta 10/5    1.132  0.222  0.550  0.973  1.101  1.258  2.990
+M0 senza gioc.  1.132  0.217  0.557  0.973  1.100  1.261  2.813
+
+Correlazione tra gli R:
+                foresta 20/5  logistica  foresta 10/5  M0 senza gioc.
+foresta 20/5           1.000      0.806         0.983           0.956
+logistica              0.806      1.000         0.777           0.793
+foresta 10/5           0.983      0.777         1.000           0.948
+M0 senza gioc.         0.956      0.793         0.948           1.000
+
+Sui 17,155 tiri veri, R medio: foresta 20/5 1.209, logistica 1.208, foresta 10/5 1.209, M0 senza gioc. 1.210
+
+========================================================================
+2. Soglie medie (tutte le partite)
+========================================================================
+     foresta 20/5  logistica  foresta 10/5  M0 senza gioc.
+tau                                                       
+24         1.1704     1.1751        1.1774          1.1761
+20         1.1710     1.1719        1.1784          1.1761
+16         1.1516     1.1489        1.1587          1.1539
+12         1.1287     1.1253        1.1344          1.1297
+8          1.1074     1.1000        1.1112          1.1082
+4          1.0720     1.0428        1.0731          1.0711
+2          1.0149     0.9768        1.0118          1.0124
+1          0.9310     0.9004        0.9267          0.9293
+
+========================================================================
+3. Regioni di tiro: quota di stati ammessi in cui si tira
+========================================================================
+        stati  foresta 20/5  logistica  foresta 10/5  M0 senza gioc.  giocatori
+fascia                                                                         
+0-4      5506         0.565      0.529         0.559           0.567      0.464
+5-8      9367         0.365      0.384         0.367           0.369      0.348
+9-12    12958         0.390      0.366         0.385           0.383      0.307
+13-16   12642         0.398      0.405         0.395           0.406      0.283
+17-20    6921         0.542      0.549         0.537           0.547      0.335
+21-24    3185         0.637      0.668         0.611           0.623      0.461
+tutti   50579         0.443      0.441         0.438           0.443      0.339
+
+========================================================================
+4. Dove le politiche non sono d'accordo con il riferimento (foresta 20/5)
+========================================================================
+logistica: decisione diversa nel 17.6% degli stati ammessi
+foresta 10/5: decisione diversa nel 6.0% degli stati ammessi
+M0 senza gioc.: decisione diversa nel 8.8% degli stati ammessi
+
+                                   quota stati  R rif.  R altro  tau medio  tiro vero
+caso                                                                                 
+rif. tira, logistica aspetta             0.089   1.194    1.015     10.868      0.265
+rif. aspetta, logistica tira             0.087   1.064    1.219     11.558      0.341
+rif. tira, foresta 10/5 aspetta          0.032   1.160    1.110     11.972      0.342
+rif. aspetta, foresta 10/5 tira          0.028   1.107    1.157     11.353      0.291
+rif. tira, M0 senza gioc. aspetta        0.044   1.162    1.081     11.219      0.321
+rif. aspetta, M0 senza gioc. tira        0.045   1.093    1.166     11.174      0.336
+
+'R altro' = valore del tiro secondo l'altro modello; 'tiro vero' = quota di questi
+stati in cui il giocatore ha tirato davvero.
+
+========================================================================
+5. Tabella incrociata: decide (riga) x giudica (colonna), fuori campione
+========================================================================
+  gruppo 1 fatto
+  gruppo 2 fatto
+  gruppo 3 fatto
+  gruppo 4 fatto
+  gruppo 5 fatto
+Punti per possesso (azioni con almeno uno stato di decisione):
+
+                giudice: foresta 20/5  giudice: logistica  giudice: foresta 10/5  giudice: M0 senza gioc.
+foresta 20/5                   1.1805              1.1527                 1.1846                   1.1780
+logistica                      1.1553              1.1842                 1.1560                   1.1575
+foresta 10/5                   1.1775              1.1468                 1.1876                   1.1763
+M0 senza gioc.                 1.1743              1.1520                 1.1794                   1.1850
+giocatori                      1.0556              1.0550                 1.0556                   1.0566
+
+Perdita rispetto alla politica 'di casa' del giudice (diagonale meno questa riga),
+con intervallo bootstrap al 95% sulle partite:
+
+giudice foresta 20/5:
+   logistica     perde +0.0252  [+0.0249; +0.0254]
+   foresta 10/5  perde +0.0030  [+0.0029; +0.0030]
+   M0 senza gioc. perde +0.0062  [+0.0061; +0.0063]
+   giocatori     perde +0.1250  [+0.1239; +0.1260]
+giudice logistica:
+   foresta 20/5  perde +0.0315  [+0.0312; +0.0319]
+   foresta 10/5  perde +0.0374  [+0.0369; +0.0379]
+   M0 senza gioc. perde +0.0323  [+0.0320; +0.0326]
+   giocatori     perde +0.1292  [+0.1281; +0.1303]
+giudice foresta 10/5:
+   foresta 20/5  perde +0.0030  [+0.0029; +0.0030]
+   logistica     perde +0.0316  [+0.0312; +0.0319]
+   M0 senza gioc. perde +0.0082  [+0.0080; +0.0083]
+   giocatori     perde +0.1320  [+0.1309; +0.1331]
+giudice M0 senza gioc.:
+   foresta 20/5  perde +0.0070  [+0.0069; +0.0071]
+   logistica     perde +0.0275  [+0.0273; +0.0278]
+   foresta 10/5  perde +0.0087  [+0.0086; +0.0089]
+   giocatori     perde +0.1284  [+0.1274; +0.1294]
+
+Lettura: la diagonale e' l'autovalutazione (ottimista). In una colonna, una perdita
+vicina a 0 vuol dire che, se il mondo e' come lo descrive quel giudice, decidere con
+l'altro R costa poco. Le colonne delle foreste sono piu' credibili (prevedono meglio).
+
+Scritti in results\blockB: e5_cross.csv, e5_regions.csv, e5_thresholds.csv, e5_thresholds.png

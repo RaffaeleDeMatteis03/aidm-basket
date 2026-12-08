@@ -1,0 +1,111 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  azioni: 21,012  partite: 100  cluster: 12  valore del tiro: R_rf
+Ammorbidimento alpha = 20; fallo personale da 1.117 a 1.149
+Vincolo: si puo' tirare solo con propensione (rf) >= 0.05 o dove si e' tirato davvero
+
+========================================================================
+2. E3 - Soglia di tiro C_tau (media pesata sulle situazioni)
+========================================================================
+soglia = C medio; R_medio = valore medio del tiro dove e' disponibile;
+tira_ottima / tira_osservata = quota degli stati con tiro disponibile in cui si tira
+
+     stati  soglia  R_medio  tiro_disp  tira_ottima  tira_osservata
+tau                                                                
+0      522   0.000    1.102      1.000        1.000           1.000
+1     1073   0.931    1.070      0.829        0.722           0.479
+2     1572   1.015    1.074      0.730        0.557           0.422
+3     2125   1.055    1.076      0.650        0.466           0.394
+4     2737   1.072    1.073      0.572        0.426           0.368
+5     3490   1.084    1.067      0.551        0.388           0.370
+6     4270   1.091    1.070      0.517        0.375           0.331
+7     5180   1.101    1.076      0.473        0.361           0.359
+8     6202   1.107    1.080      0.449        0.345           0.338
+9     7240   1.111    1.097      0.414        0.384           0.324
+10    8226   1.117    1.107      0.379        0.396           0.295
+11    9367   1.123    1.102      0.363        0.391           0.307
+12   10498   1.129    1.116      0.328        0.387           0.302
+13   11476   1.136    1.127      0.305        0.394           0.299
+14   12265   1.143    1.124      0.272        0.382           0.287
+15   13090   1.147    1.132      0.234        0.403           0.271
+16   13802   1.152    1.141      0.198        0.417           0.270
+17   14432   1.155    1.169      0.169        0.465           0.275
+18   14913   1.160    1.211      0.134        0.531           0.323
+19   15207   1.165    1.262      0.094        0.609           0.364
+20   15374   1.171    1.335      0.069        0.649           0.456
+21   15197   1.177    1.334      0.045        0.609           0.436
+22   14881   1.177    1.255      0.046        0.503           0.372
+23   13576   1.168    1.269      0.066        0.606           0.301
+24    6333   1.170    1.365      0.144        0.791           0.704
+
+Monotonia: coppie (tau, cluster) in cui la soglia scende aggiungendo un secondo: 60 su 276
+
+========================================================================
+3. E3 - Soglia per cluster a vari secondi rimasti
+========================================================================
+    tau=24  tau=18  tau=12  tau=8  tau=4  tau=2  tau=1  ball_x  ball_y  dist_basket  def_dist1  frontcourt  R_rf_mean
+0    1.179   1.106   1.164  1.060  1.037  0.947  0.993    57.7    24.6         54.9        8.5         0.3        1.4
+1    1.169   1.154   1.118  1.066  0.774  0.539  0.272    73.3    24.6         69.8       20.3         0.0        1.1
+2    1.194   1.159   1.126  1.104  1.080  1.004  0.896    25.5    12.1         25.7        5.0         1.0        1.1
+3    1.167   1.125   1.123  1.063  0.889  0.701  0.693    79.1    24.5         74.6        8.4         0.0        1.0
+4    1.169   1.151   0.987  1.043  0.701  0.316  0.024    75.4    25.1         71.8       34.2         0.0        1.1
+5    1.205   1.218   1.189  1.187  1.129  1.094  1.006     7.8    25.0          5.2        3.1         1.0        1.3
+6    1.107   1.140   1.077  1.060  1.001  0.971  0.729    14.8    25.1         12.0        4.3         1.0        1.3
+7    1.187   1.167   1.150  1.126  1.091  1.060  0.986    13.0    25.2         12.8        3.5         1.0        1.1
+8    1.204   1.160   1.134  1.109  1.078  0.985  0.964    37.9    24.7         34.8       10.7         1.0        1.3
+9    1.094   1.151   1.126  1.074  1.021  0.922  0.872    26.3    25.3         27.0        8.5         1.0        1.0
+10   1.170   1.161   1.111  1.119  1.064  0.942  0.740    58.2    24.9         55.0       17.7         0.0        1.2
+11   1.129   1.158   1.117  1.095  1.058  0.989  0.920    25.4    38.1         25.6        5.0         1.0        1.1
+
+========================================================================
+4. E3 - Dove la politica ottima e i giocatori non sono d'accordo
+========================================================================
+       stati  d'accordo  tirano, ottima aspetta  aspettano, ottima tira
+tau                                                                    
+0-4     5506      0.628                   0.135                   0.237
+5-8     9367      0.646                   0.169                   0.185
+9-12   12958      0.629                   0.144                   0.227
+13-16  12642      0.628                   0.128                   0.244
+17-20   6921      0.604                   0.094                   0.301
+21-24   3185      0.649                   0.087                   0.263
+
+========================================================================
+5. Controllo di coerenza: politica osservata contro punti reali
+========================================================================
+Azioni con almeno uno stato di decisione: 21,012
+Valore per possesso, politica osservata sulla catena stimata: 1.0555
+Punti reali per azione (stesse regole: V_oreb, V_pf):        1.0558
+I due numeri devono essere vicini: se non lo sono, le transizioni non descrivono i dati.
+
+========================================================================
+6. E4 - Confronto tra politiche (validazione incrociata per partite)
+========================================================================
+  gruppo 1 fatto
+  gruppo 2 fatto
+  gruppo 3 fatto
+  gruppo 4 fatto
+  gruppo 5 fatto
+
+Soglie scelte in ogni gruppo (stabilita'):
+      partite  soglia_miope  soglia_fissa  soglia_media_ottima
+fold                                                          
+1          20         1.209          1.08                1.144
+2          20         1.206          1.08                1.145
+3          20         1.210          1.08                1.145
+4          20         1.210          1.08                1.146
+5          20         1.209          1.08                1.145
+
+Punti attesi per possesso (azioni con almeno uno stato di decisione):
+              fuori campione  IC 2,5%  IC 97,5%  stesse partite  ottima meno questa  IC diff 2,5%  IC diff 97,5%
+ottima                1.1805   1.1787    1.1822          1.1811                 NaN           NaN            NaN
+osservata             1.0556   1.0533    1.0578          1.0555              0.1250        0.1239         0.1260
+miope                 1.1032   1.1010    1.1054          1.1035              0.0773        0.0761         0.0785
+soglia fissa          1.1656   1.1638    1.1673          1.1658              0.0149        0.0145         0.0154
+
+Soglia miope (tutte le partite) 1.209; soglia fissa migliore 1.08
+'stesse partite' = soglie calcolate e valutate sugli stessi dati: e' ottimista,
+la colonna da usare e' 'fuori campione'.
+
+Scritti in results\phase3: thresholds_k12_p0.05.csv, e3_by_tau_k12_p0.05.csv, e4_policies_k12_p0.05.csv, e3_thresholds_k12_p0.05.png, P_k12_p0.05.npy

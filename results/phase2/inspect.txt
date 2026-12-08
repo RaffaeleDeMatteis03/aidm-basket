@@ -1,0 +1,118 @@
+
+============================================================
+1. Dimensioni e colonne
+============================================================
+states.csv:  227,357 righe, 70 colonne
+chances.csv: 21,351 righe, 27 colonne
+
+Colonne di states.csv:
+game_id, chance_id, period, off_team, def_team, off_is_home, score_margin, outcome, shot_value, points, foul_type, ft_attempts, and_one, t_to_end, is_terminal, game_clock, shot_clock, shot_clock_clean, sec_remaining, three_zone_release, handler_id, has_ball, ball_handler_dist, handler_x, handler_y, dist_basket, angle, three_zone, frontcourt, handler_speed, def_dist1, def_dist2, n_def_closer_to_basket, mate_open_best, mate_best_dist_basket, mate_best_three, mate_open_mean, ball_x, ball_y, ball_z, off1_id, off1_x, off1_y, off2_id, off2_x, off2_y, off3_id, off3_x, off3_y, off4_id, off4_x, off4_y, off5_id, off5_x, off5_y, def1_id, def1_x, def1_y, def2_id, def2_x, def2_y, def3_id, def3_x, def3_y, def4_id, def4_x, def4_y, def5_id, def5_x, def5_y
+
+Colonne di chances.csv:
+game_id, chance_id, period, off_team, def_team, off_is_home, score_margin, outcome, shot_value, points, foul_type, ft_attempts, and_one, pbp_eventnum, pbp_clock, end_clock, start_clock, n_states, end_shot_clock, shooter_id, release_method, end_dist_basket, end_three_zone, end_three_zone_release, pos_incompatible, stop_reason, stop_sc_growth
+
+Colonne con 'game' nel nome (per lo split per partita): ['game_id', 'game_clock']
+
+============================================================
+2. Stati terminali (t_to_end == 0)
+============================================================
+Righe: 21,351  (chance distinte: 21,351)
+
+-- outcome --
+outcome
+shot_missed    8649
+shot_made      7087
+foul           2817
+turnover       2798
+
+-- foul_type --
+foul_type
+NaN         18534
+shooting     1419
+personal     1398
+
+-- and_one --
+and_one
+0    20972
+1      379
+
+-- shot_value --
+shot_value
+2    12681
+3     4474
+0     4196
+
+-- ft_attempts --
+ft_attempts
+0    19210
+2     1707
+1      379
+3       55
+
+-- release_method: COLONNA ASSENTE --
+
+============================================================
+3. Incroci utili
+============================================================
+foul_type     none  personal  shooting    All
+outcome                                      
+foul             0      1398      1419   2817
+shot_made     7087         0         0   7087
+shot_missed   8649         0         0   8649
+turnover      2798         0         0   2798
+All          18534      1398      1419  21351
+
+and_one          0    1    All
+outcome                       
+foul          2817    0   2817
+shot_made     6708  379   7087
+shot_missed   8649    0   8649
+turnover      2798    0   2798
+All          20972  379  21351
+
+ft_attempts      0    1     2   3    All
+foul_type                               
+none         18155  379     0   0  18534
+personal      1055    0   343   0   1398
+shooting         0    0  1364  55   1419
+All          19210  379  1707  55  21351
+
+shot_value sui falli (deve esserci per i falli su tiro):
+shot_value     0      2     3    All
+foul_type                           
+none        2798  11317  4419  18534
+personal    1398      0     0   1398
+shooting       0   1364    55   1419
+All         4196  12681  4474  21351
+
+Punti medi per esito:
+             count      mean
+outcome                     
+foul          2817  0.985091
+shot_made     7087  2.263863
+shot_missed   8649  0.000000
+turnover      2798  0.000000
+
+============================================================
+4. Feature candidate: valori mancanti e intervallo
+============================================================
+               feature NaN tutti NaN terminali    min     max
+           dist_basket     0.00%         0.00%   0.03   96.14
+                 angle     0.00%         0.00%   0.00   90.00
+            three_zone     0.00%         0.00%   0.00    1.00
+             def_dist1     0.00%         0.00%   0.00   71.25
+             def_dist2     0.00%         0.00%   0.00   78.02
+        mate_open_best    17.37%         1.88%   0.00   54.96
+      shot_clock_clean     0.00%         0.00%   0.00   24.00
+          score_margin     0.00%         0.00% -45.00   43.00
+         sec_remaining     0.00%         0.00%   0.01 2880.00
+         handler_speed     1.17%         1.43%   0.03   32.08
+n_def_closer_to_basket     0.00%         0.00%   0.00    5.00
+        mate_open_mean     0.00%         0.00%   0.97   40.75
+
+============================================================
+5. Stati in eccesso a inizio azione
+============================================================
+Stati con shot_clock_clean = 24: 5,972 (2.6% del totale)
+Quanti per azione:
+1    5972

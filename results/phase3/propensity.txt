@@ -1,0 +1,64 @@
+
+====================================================================
+1. Dati
+====================================================================
+Stati con tiro disponibile: 96,525   con tiro preso: 17,155 (17.8%)
+Variabili (12): dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, sec_with_ball
+
+Quota di stati con tiro preso per secondi con la palla in mano:
+                size   mean
+sec_with_ball              
+0                286  1.000
+1              31623  0.149
+2              21174  0.216
+3              12785  0.177
+4               8484  0.186
+5               6090  0.181
+6               4456  0.167
+7               3332  0.149
+8               2551  0.157
+9               1807  0.154
+10              3937  0.183
+
+Addestramento (5 gruppi di partite)... logistica fatta... random forest fatta.
+
+====================================================================
+2. Accuratezza (fuori campione, per partita)
+====================================================================
+               log_loss   brier     auc
+modello                                
+nullo            0.4679  0.1461  0.5000
+logistica        0.3294  0.1025  0.8696
+random_forest    0.2669  0.0842  0.9192
+
+====================================================================
+3. Calibrazione per decili (random forest): previsto contro osservato
+====================================================================
+                      stati  previsto  osservato
+(-0.000999, 0.00131]   9653     0.001      0.001
+(0.00131, 0.00407]     9652     0.002      0.002
+(0.00407, 0.0119]      9653     0.007      0.004
+(0.0119, 0.0301]       9652     0.020      0.010
+(0.0301, 0.0659]       9653     0.046      0.022
+(0.0659, 0.128]        9652     0.095      0.066
+(0.128, 0.223]         9652     0.172      0.136
+(0.223, 0.353]         9653     0.284      0.284
+(0.353, 0.548]         9652     0.443      0.489
+(0.548, 0.99]          9653     0.709      0.763
+
+====================================================================
+4. Effetto del vincolo: quanti stati e quanti tiri veri restano ammessi
+====================================================================
+min = propensione minima perche' la politica ottima possa tirare
+
+        stati_ammessi        tiri_veri_ammessi       
+modello           log     rf               log     rf
+min                                                  
+0.00            1.000  1.000             1.000  1.000
+0.01            0.928  0.716             0.997  0.997
+0.02            0.845  0.647             0.993  0.994
+0.05            0.663  0.536             0.976  0.984
+0.10            0.486  0.440             0.923  0.961
+0.20            0.295  0.321             0.767  0.884
+
+Scritto results\phase3\propensity.csv

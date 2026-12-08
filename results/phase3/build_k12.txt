@@ -1,0 +1,113 @@
+
+====================================================================
+1. Dati
+====================================================================
+Stati: 227,357  azioni: 21,351  partite: 100
+Valori del tiro disponibili: R_rf, R_log, R_M0, R_rf10_5
+  R_log: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+  R_M0: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+  R_rf10_5: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+
+====================================================================
+2. Tempo tau (ancorato alla fine dell'azione)
+====================================================================
+Stati a 24 s doppi rimossi: 113
+Stati in cui tau differisce dalla parte intera di shot_clock_clean: 3.6%
+R_rf: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 6.1e-16)
+R_log: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.7e-15)
+R_M0: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.0e-15)
+R_rf10_5: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.4e-15)
+
+====================================================================
+3. Ruoli degli stati
+====================================================================
+Stati di decisione: 223,048   istanti finali di palla persa / fallo personale: 4,196
+
+Dove si arriva aspettando un secondo (stati di decisione non finali):
+next_kind
+cluster    202036
+none        17155
+TO           2579
+PF           1278
+
+Passaggi per tau (da tau a tau-1):
+tau
+1       647
+2      1087
+3      1581
+4      2160
+5      2778
+6      3539
+7      4299
+8      5262
+9      6270
+10     7307
+11     8322
+12     9458
+13    10430
+14    11306
+15    12259
+16    13065
+17    13762
+18    14269
+19    14687
+20    14887
+21    14899
+22    14624
+23    13305
+24     5690
+
+Esiti per tau dei passaggi: quota verso palla persa e fallo personale
+next_kind     TO     PF
+tau                    
+1          0.175  0.026
+2          0.040  0.008
+3          0.032  0.009
+4          0.031  0.010
+5          0.024  0.008
+6          0.025  0.011
+7          0.020  0.008
+8          0.023  0.009
+9          0.019  0.007
+10         0.017  0.009
+11         0.017  0.008
+12         0.016  0.010
+13         0.013  0.010
+14         0.014  0.010
+15         0.012  0.007
+16         0.010  0.006
+17         0.009  0.008
+18         0.009  0.005
+19         0.008  0.003
+20         0.007  0.003
+21         0.006  0.003
+22         0.006  0.003
+23         0.011  0.004
+24         0.002  0.003
+
+k-means su 9 variabili standardizzate; pesi diversi da 1: {'def_dist1': 2.0, 'n_def_closer_to_basket': 2.0}
+
+====================================================================
+4. k = 12
+====================================================================
+inerzia/stato 2.876   resta 0.507   celle<30 24.0%   celle vuote 2.1%
+
+====================================================================
+5. Profilo dei cluster (medie; ordinati per distanza dal canestro)
+====================================================================
+         ball_x  ball_y  dist_basket  def_dist1  mate_open_best  mate_open_none  n_def_closer_to_basket  has_ball  frontcourt  share  shot_available  shot_taken  R_rf_mean  p_TO  p_PF  p_stay
+cluster                                                                                                                                                                                        
+5          7.78   24.97         5.22       3.13           13.38            0.04                    0.61      1.00        1.00   0.04            0.99        0.51       1.33  0.05  0.02    0.58
+7         13.01   25.20        12.77       3.49           12.94            0.00                    2.56      1.00        1.00   0.08            0.97        0.20       1.08  0.03  0.01    0.42
+6         14.77   25.09        11.95       4.28           12.25            0.04                    1.83      0.00        0.99   0.02            0.06        0.06       1.30  0.08  0.02    0.07
+11        25.43   38.11        25.64       5.04           11.45            0.00                    4.79      1.00        0.99   0.20            0.69        0.09       1.11  0.01  0.01    0.66
+2         25.51   12.07        25.66       5.01           11.41            0.00                    4.79      1.00        0.99   0.19            0.69        0.09       1.11  0.01  0.01    0.65
+8         37.87   24.70        34.82      10.75            8.62            0.02                    4.96      1.00        0.97   0.15            0.17        0.01       1.27  0.00  0.00    0.44
+9         26.33   25.25        26.99       8.48           10.97            0.01                    4.76      0.00        0.97   0.05            0.00        0.00       1.02  0.03  0.01    0.09
+0         57.75   24.57        54.90       8.54            0.11            0.99                    2.54      0.84        0.34   0.02            0.06        0.00       1.42  0.01  0.02    0.40
+1         73.26   24.63        69.80      20.26            0.00            1.00                    4.94      0.92        0.01   0.07            0.00        0.00       1.12  0.00  0.00    0.48
+10        58.20   24.88        54.96      17.71            7.87            0.00                    4.97      0.99        0.01   0.08            0.00        0.00       1.20  0.00  0.00    0.45
+3         79.07   24.49        74.58       8.41            0.24            0.96                    4.70      0.89        0.00   0.06            0.00        0.00       1.04  0.00  0.00    0.44
+4         75.40   25.14        71.77      34.21            4.24            0.44                    5.00      0.88        0.00   0.04            0.00        0.00       1.08  0.00  0.00    0.55
+
+Scritti in results\phase3: mdp_states_k12.csv, clusters_k12.csv, clusters_k12.png, kmeans_k12.joblib

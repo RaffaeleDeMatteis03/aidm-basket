@@ -1,0 +1,31 @@
+
+====================================================================
+Quintetti nella propensione: confronto (random forest, 5 gruppi di partite)
+====================================================================
+Stati con tiro disponibile: 96,525   con tiro preso: 17,155 (17.8%)
+Giocatori senza iper-ruolo (media su 5): attacco 0.00, difesa 0.00
+Quota di stati con tiro preso per numero di attaccanti di ciascun ruolo in campo:
+   ruolo 0  ruolo 1  ruolo 2  ruolo 3
+0    0.169    0.172    0.188    0.174
+1    0.174    0.174    0.181    0.181
+2    0.183    0.180    0.171    0.166
+3    0.190    0.183    0.159      NaN
+4      NaN    0.181    0.162      NaN
+5      NaN      NaN    0.105      NaN
+
+Addestramento... senza quintetti fatta... con quintetti fatta.
+
+                        log-loss    Brier     AUC
+senza quintetti           0.2669   0.0842  0.9192
+con quintetti             0.2749   0.0865  0.9167
+
+Differenza di log-loss (con - senza quintetti): +0.0080  [+0.0073; +0.0085]
+Regola: i quintetti si adottano solo se l'intervallo e' tutto sotto 0 -> NON adottare
+
+Effetto sul vincolo (quota di stati e di tiri veri ammessi):
+  min 0.01: senza quintetti stati 0.716 tiri 0.997 | con quintetti stati 0.792 tiri 0.999
+  min 0.02: senza quintetti stati 0.647 tiri 0.994 | con quintetti stati 0.705 tiri 0.997
+  min 0.05: senza quintetti stati 0.536 tiri 0.984 | con quintetti stati 0.581 tiri 0.989
+  min 0.10: senza quintetti stati 0.440 tiri 0.961 | con quintetti stati 0.465 tiri 0.969
+  min 0.20: senza quintetti stati 0.321 tiri 0.884 | con quintetti stati 0.327 tiri 0.887
+Stati che cambiano lato rispetto al 5%: 5.0%

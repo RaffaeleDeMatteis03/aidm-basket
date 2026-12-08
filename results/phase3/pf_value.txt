@@ -1,0 +1,63 @@
+Partite: 100
+  20/100
+  40/100
+  60/100
+  80/100
+  100/100
+
+================================================================
+VALORE DI UN FALLO PERSONALE (V_pf)
+================================================================
+Falli personali nel play-by-play: 1,426
+V_pf = 1.121 punti  (errore standard per partita 0.026)
+
+================================================================
+Per tipo: tiri liberi (bonus) o rimessa
+================================================================
+  liberi    n =   363  quota = 25.5%  valore = 1.559  (es 0.030)
+  rimessa   n = 1,063  quota = 74.5%  valore = 0.972  (es 0.033)
+  liberi segnati per fallo con liberi: 1.559
+
+================================================================
+Regola dei 14 secondi (falli agganciati al tracking)
+================================================================
+Falli con cronometro noto: 1,398 di 1,426
+  rimessa, < 14 s       n =   566  valore = 0.986  (es 0.046)
+  rimessa, >= 14 s      n =   489  valore = 0.961  (es 0.051)
+  liberi, < 14 s        n =   176  valore = 1.636  (es 0.037)
+  liberi, >= 14 s       n =   167  valore = 1.485  (es 0.046)
+
+Solo rimesse, fasce piu' fini del cronometro al fallo:
+                  size   mean
+shot_clock_clean             
+[0.0, 7.0)         105  0.905
+[7.0, 14.0)        461  1.004
+[14.0, 19.0)       310  0.939
+[19.0, 24.01)      179  1.000
+
+================================================================
+Valore del fallo per ogni tau (regola dei 14 secondi)
+================================================================
+Rimesse con cronometro noto: 1,055
+valore_rimessa = 0.906 + 0.0043 * max(tau, 14)   (pendenza: errore standard per partita 0.0118)
+Guadagno di valore tra ripartire da 14 s e da 24 s: +0.043 punti
+Quota di falli con liberi = 0.255, valore con liberi = 1.559
+
+ tau   rimessa   V_pf(tau)
+   0     0.966       1.117
+   5     0.966       1.117
+  10     0.966       1.117
+  13     0.966       1.117
+  14     0.966       1.117
+  16     0.975       1.123
+  18     0.983       1.130
+  20     0.992       1.136
+  22     1.000       1.142
+  24     1.009       1.149
+
+Controllo: rimesse, media osservata contro modello, per fascia di cronometro
+   0-14    s: n =  566  osservato 0.986  modello 0.966
+  14-19    s: n =  310  osservato 0.939  modello 0.976
+  19-24.01 s: n =  179  osservato 1.000  modello 0.998
+
+Scritto results\phase3\pf_value.json

@@ -1,0 +1,41 @@
+Partite: 100  (campione)
+  20/100
+  40/100
+  60/100
+  80/100
+  100/100
+
+============================================================
+VALORE DI UN RIMBALZO OFFENSIVO
+============================================================
+Rimbalzi offensivi: 2,682
+V_oreb = 1.040 punti  (errore standard per partita 0.025)
+Catene vuote (nessun evento finale dopo il rimbalzo): 167
+
+Per tipo di rimbalzo:
+              size   mean
+team_rebound             
+di squadra     601  0.582
+giocatore     2081  1.172
+
+Per valore del tiro sbagliato:
+            size   mean
+shot_value             
+2           1903  1.083
+3            779  0.936
+
+Distribuzione dei punti della catena:
+points
+0.0    1328
+1.0     110
+2.0    1054
+3.0     189
+4.0       1
+
+Cronometro al primo stato dell'azione (shot_clock_clean), mediana:
+              count   25%   50%   75%
+after_oreb                           
+0           19354.0  22.4  23.6  24.0
+1            1997.0  17.1  23.5  24.0
+
+Scritto results\phase2\oreb_value.json: {'V_oreb': 1.0399, 'se': 0.025, 'n': 2682, 'games': 100, 'scope': 'sample'}

@@ -1,0 +1,32 @@
+Variabili (17): dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, n_off_near_rim, n_def_near_rim, off_best_dist_rim, reb_edge, shooter_p_zone, touch_sec
+
+============================================================
+1. Tiro disponibile
+============================================================
+Distanza massima ammessa (percentile 99.5% dei tiri): 28.4 ft
+Stati totali:                      227,357
+  has_ball = 1:                    90.9%
+  frontcourt = 1:                  73.7%
+  distanza entro il limite:        47.5%
+  tiro disponibile (tutte e tre):  42.3%  (96,124 stati)
+
+Controllo sui tiri veri (17,155 istanti di tiro):
+  has_ball = 1:     98.3%
+  frontcourt = 1:   99.9%
+  disponibili:      97.7%  (deve essere vicino al 100%: se no, le regole sono troppo severe)
+
+Addestramento e previsione (5 gruppi di partite)... 1 2 3 4 5 fatto.
+
+============================================================
+2. Valore del tiro R(s) negli stati con tiro disponibile (rf10_5)
+============================================================
+count    96124.000
+mean         1.143
+std          0.212
+min          0.550
+25%          0.986
+50%          1.110
+75%          1.287
+max          2.990
+
+File scritto: data\processed\states_scored_rf10_5.csv

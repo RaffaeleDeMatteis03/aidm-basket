@@ -1,0 +1,112 @@
+
+====================================================================
+1. Dati
+====================================================================
+Stati: 227,357  azioni: 21,351  partite: 100
+Valori del tiro disponibili: R_rf, R_log, R_M0, R_rf10_5
+  R_log: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+  R_M0: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+  R_rf10_5: tiro disponibile negli stessi stati di R_rf: 100.00% (deve essere 100%)
+
+====================================================================
+2. Tempo tau (ancorato alla fine dell'azione)
+====================================================================
+Stati a 24 s doppi rimossi: 113
+Stati in cui tau differisce dalla parte intera di shot_clock_clean: 3.6%
+R_rf: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 6.1e-16)
+R_log: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.7e-15)
+R_M0: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.0e-15)
+R_rf10_5: tiri veri resi disponibili 401 (FT% 0.771, V_oreb 1.040, errore massimo di ricostruzione 2.4e-15)
+
+====================================================================
+3. Ruoli degli stati
+====================================================================
+Stati di decisione: 223,048   istanti finali di palla persa / fallo personale: 4,196
+
+Dove si arriva aspettando un secondo (stati di decisione non finali):
+next_kind
+cluster    202036
+none        17155
+TO           2579
+PF           1278
+
+Passaggi per tau (da tau a tau-1):
+tau
+1       647
+2      1087
+3      1581
+4      2160
+5      2778
+6      3539
+7      4299
+8      5262
+9      6270
+10     7307
+11     8322
+12     9458
+13    10430
+14    11306
+15    12259
+16    13065
+17    13762
+18    14269
+19    14687
+20    14887
+21    14899
+22    14624
+23    13305
+24     5690
+
+Esiti per tau dei passaggi: quota verso palla persa e fallo personale
+next_kind     TO     PF
+tau                    
+1          0.175  0.026
+2          0.040  0.008
+3          0.032  0.009
+4          0.031  0.010
+5          0.024  0.008
+6          0.025  0.011
+7          0.020  0.008
+8          0.023  0.009
+9          0.019  0.007
+10         0.017  0.009
+11         0.017  0.008
+12         0.016  0.010
+13         0.013  0.010
+14         0.014  0.010
+15         0.012  0.007
+16         0.010  0.006
+17         0.009  0.008
+18         0.009  0.005
+19         0.008  0.003
+20         0.007  0.003
+21         0.006  0.003
+22         0.006  0.003
+23         0.011  0.004
+24         0.002  0.003
+
+k-means su 9 variabili standardizzate; pesi diversi da 1: {'def_dist1': 2.0, 'n_def_closer_to_basket': 2.0}
+
+====================================================================
+4. Scelta di k
+====================================================================
+Controlli (passaggi = stati in cui si e' aspettato):
+  inerzia/stato : distanza media al quadrato dal centro (scende sempre con k)
+  resta         : quota di passaggi che restano nello stesso cluster (diagonale)
+  celle<30     : quota di celle (cluster, tau) con meno di 30 passaggi
+  min tau1/tau2 : passaggi nella cella piu' povera a tau = 1 e 2
+  silhouette    : separazione dei gruppi (da -1 a 1, su 20.000 stati)
+
+  k =  8 fatto
+  k = 12 fatto
+  k = 16 fatto
+  k = 24 fatto
+  k = 32 fatto
+
+    inerzia/stato  silhouette  resta  celle<30  celle vuote  cella mediana  min tau1  min tau2  cluster piu' piccolo
+k                                                                                                                   
+8           3.699       0.288  0.555     0.156        0.016          583.0         0         0                 0.054
+12          2.876       0.286  0.507     0.240        0.021          225.0         0         0                 0.019
+16          2.413       0.260  0.425     0.273        0.026          203.0         0         0                 0.015
+24          1.902       0.268  0.375     0.307        0.050          135.5         0         0                 0.009
+32          1.595       0.253  0.321     0.336        0.053           90.0         0         0                 0.007

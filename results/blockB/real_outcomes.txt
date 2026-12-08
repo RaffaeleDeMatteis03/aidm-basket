@@ -1,0 +1,157 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  azioni: 21,012  partite: 100
+Punti reali per azione (V_oreb = 1.04, V_pf per secondi): 1.0558
+Y(s) = punti reali dell'azione da s in poi; R e soglie fuori campione per partita.
+Calcolo delle soglie sulle altre partite (5 gruppi)...
+  gruppo 1 fatto
+  gruppo 2 fatto
+  gruppo 3 fatto
+  gruppo 4 fatto
+  gruppo 5 fatto
+Stati con tiro ammesso: 50,579 (tiri veri 17,155)
+
+========================================================================
+2. Tabella 2 x 2: consiglio del modello (foresta 20/5) x scelta del giocatore
+========================================================================
+                        stati  partite  punti_reali      R  C_ott  C_oss  secondi  propensione
+consiglio scelta                                                                              
+aspetta   ha aspettato  21425      100        1.008  0.986  1.130  1.027   11.611        0.198
+          ha tirato      6755      100        1.034  0.997  1.125  1.026   10.916        0.373
+tira      ha aspettato  11999      100        1.053  1.282  1.136  1.033   12.292        0.283
+          ha tirato     10400      100        1.324  1.346  1.091  1.000   11.787        0.581
+
+Il giocatore fa quello che consiglia il modello nel 62.9% degli stati.
+Attenzione: le caselle differiscono per R, secondi e propensione: non si confrontano
+direttamente (vedi sezione 3).
+
+========================================================================
+3. A parita' di situazione: differenza delle differenze (punti reali)
+========================================================================
+
+strati A: fascia di secondi x quinto di propensione -- consiglio della foresta 20/5
+                                  punti reali               previsti dal modello
+   dove il modello dice TIRA:     +0.223 [+0.194; +0.254]   +0.271 [+0.266; +0.275]
+   dove il modello dice ASPETTA:  +0.016 [-0.015; +0.046]   -0.034 [-0.038; -0.031]
+   differenza delle differenze:   +0.207 [+0.169; +0.247]   +0.305 [+0.299; +0.310]
+
+strati B: A x decile di R (a parita' anche di R) -- consiglio della foresta 20/5
+                                  punti reali               previsti dal modello
+   dove il modello dice TIRA:     +0.219 [+0.188; +0.249]   +0.265 [+0.261; +0.270]
+   dove il modello dice ASPETTA:  +0.012 [-0.019; +0.043]   -0.035 [-0.038; -0.032]
+   differenza delle differenze:   +0.207 [+0.163; +0.249]   +0.300 [+0.295; +0.305]
+
+Lettura: le righe sono 'tiro - attesa' tra stati simili. DdD > 0 vuol dire che
+tirare rende piu' (rispetto ad aspettare) proprio dove il modello consiglia di tirare.
+'Previsti': stessi calcoli con R (tiro) e C_oss (attesa) al posto dei punti reali.
+
+Scarto punti reali - previsti in ogni casella (previsto = R se ha tirato, C_oss se
+ha aspettato):
+                        stati  previsto  reale  scarto  IC 2,5%  IC 97,5%
+consiglio scelta                                                         
+aspetta   ha aspettato  21425     1.027  1.008  -0.020   -0.043     0.006
+          ha tirato      6755     0.997  1.034   0.037    0.014     0.060
+tira      ha aspettato  11999     1.033  1.053   0.020   -0.003     0.043
+          ha tirato     10400     1.346  1.324  -0.023   -0.043    -0.003
+Uno scarto positivo dove il giocatore NON segue il modello indica che i giocatori
+vedono qualcosa che il modello non vede (scelgono bene quando deviano).
+
+========================================================================
+4. I quattro modelli del tiro davanti ai punti reali (strati A)
+========================================================================
+Per ogni modello: la sua politica ottima (soglie dalle altre partite) da' un consiglio
+in ogni stato; si rifanno la tabella 2 x 2 e il confronto a parita' di situazione.
+
+Quota di stati: consiglio 'tira' e consiglio seguito dal giocatore; punti reali medi
+nelle quattro caselle (consiglio / scelta del giocatore):
+                consiglio tira  seguito  aspetta/aspettato  aspetta/tirato  tira/aspettato  tira/tirato
+foresta 20/5             0.443    0.629              1.008           1.034           1.053        1.324
+logistica                0.441    0.644              1.003           1.022           1.063        1.321
+foresta 10/5             0.438    0.628              1.011           1.043           1.047        1.322
+M0 senza gioc.           0.443    0.630              1.004           1.024           1.061        1.329
+
+A parita' di situazione (tiro - attesa) e differenza delle differenze:
+                eff_tira  eff_aspetta    DdD  DdD_lo  DdD_hi  DdD previsto  reale/previsto
+foresta 20/5       0.223        0.016  0.207   0.169   0.247         0.305           0.680
+logistica          0.220        0.022  0.197   0.149   0.243         0.316           0.624
+foresta 10/5       0.225        0.018  0.207   0.164   0.251         0.319           0.647
+M0 senza gioc.     0.223        0.015  0.208   0.169   0.247         0.308           0.676
+
+Scarto reale - previsto dove il giocatore NON segue il consiglio:
+                scarto aspetta/tirato  scarto tira/aspettato
+foresta 20/5                    0.037                  0.020
+logistica                       0.041                  0.032
+foresta 10/5                    0.049                  0.015
+M0 senza gioc.                  0.027                  0.027
+
+Differenza della DdD dalla foresta 20/5 (intervalli appaiati, stesse partite):
+                consiglio diverso da 20/5  diff da 20/5  diff lo  diff hi
+logistica                           0.176        -0.010   -0.073    0.052
+foresta 10/5                        0.060        -0.001   -0.059    0.058
+M0 senza gioc.                      0.088         0.001   -0.055    0.058
+
+========================================================================
+5. Calibrazione del valore di aspettare (stati in cui il giocatore ha aspettato)
+========================================================================
+Stati: 205,893 (tutti gli stati di decisione senza tiro, anche senza tiro ammesso)
+
+C_oss (si continua a giocare come i giocatori), per decili:
+     stati  previsto  reale  IC 2,5%  IC 97,5%
+bin                                           
+0    20729     0.982  0.962    0.933     0.991
+1    20509     1.006  0.993    0.970     1.016
+2    20728     1.015  1.011    0.987     1.034
+3    20882     1.021  1.028    1.004     1.051
+4    20785     1.024  1.024    1.004     1.044
+5    20111     1.027  1.025    1.001     1.048
+6    20463     1.031  1.046    1.023     1.071
+7    20709     1.034  1.036    1.015     1.056
+8    20435     1.038  1.046    1.022     1.069
+9    20542     1.078  1.137    1.111     1.162
+Punti reali - C_oss in media: +0.0053 [-0.0122; +0.0213]
+
+C_ott (si continua in modo ottimo), per decili:
+     stati  previsto  reale  IC 2,5%  IC 97,5%
+bin                                           
+0    20621     1.069  0.966    0.934     0.995
+1    20627     1.113  0.995    0.973     1.019
+2    21117     1.129  1.015    0.994     1.037
+3    20222     1.144  1.022    1.002     1.042
+4    20586     1.150  1.021    1.001     1.039
+5    20535     1.157  1.045    1.022     1.067
+6    20679     1.163  1.044    1.021     1.065
+7    20517     1.167  1.042    1.021     1.066
+8    20478     1.169  1.034    1.010     1.058
+9    20511     1.192  1.124    1.099     1.148
+Punti reali - C_ott in media: -0.1145 [-0.1322; -0.0986]
+
+Per fascia di secondi:
+        stati  C_oss  C_ott  reale  reale - C_oss
+fascia                                           
+0-4      5475  0.972  1.034  0.953         -0.019
+5-8     15878  1.002  1.095  0.992         -0.010
+9-12    31357  1.013  1.119  1.006         -0.007
+13-16   47060  1.023  1.144  1.023          0.000
+17-20   57605  1.032  1.162  1.043          0.012
+21-24   48518  1.042  1.172  1.060          0.018
+
+========================================================================
+6. Calibrazione del valore del tiro sui tiri veri (stesse regole di Y)
+========================================================================
+     stati  previsto  reale  IC 2,5%  IC 97,5%
+bin                                           
+0     1716     0.849  0.889    0.843     0.935
+1     1715     0.962  0.984    0.934     1.032
+2     1716     1.033  1.066    1.015     1.120
+3     1715     1.093  1.102    1.057     1.150
+4     1716     1.150  1.176    1.128     1.227
+5     1715     1.211  1.193    1.146     1.242
+6     1715     1.280  1.204    1.151     1.258
+7     1716     1.357  1.313    1.261     1.364
+8     1715     1.461  1.438    1.382     1.488
+9     1716     1.691  1.729    1.693     1.768
+Punti reali - R in media: +0.0006 [-0.0157; +0.0173]
+
+Scritti in results\blockB: real_2x2.csv, real_did.csv, real_calib_C.csv, real_calib_R.csv, real_calibration.png

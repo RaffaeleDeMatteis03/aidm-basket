@@ -1,0 +1,55 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  partite: 100  stati di attesa: 205,893  celle: 25 secondi x 12 cluster
+Giocatori in campo senza iper-ruolo: attacco 0.00, difesa 0.00 su 5 (in media per stato)
+
+Composizione media dei quintetti (giocatori per ruolo, stati di attesa):
+         attacco  difesa
+ruolo 0     1.39    1.38
+ruolo 1     1.72    1.74
+ruolo 2     1.21    1.20
+ruolo 3     0.68    0.68
+
+Residuo (punti reali - C_oss) negli stati di attesa: media +0.0053, errore quadratico 1.0800
+(modelli stimati in 0.6 min)
+
+========================================================================
+2. I quintetti prevedono l'errore delle celle? (partite escluse)
+========================================================================
+Errore quadratico del residuo senza correzioni: 1.07998
+         errore base  errore con quintetti  differenza     IC lo     IC hi  differenza (% errore)  semi-ampiezza IC
+modello                                                                                                            
+lineare     1.079614              1.079966    0.000352 -0.000297  0.000994               0.032583          0.000646
+alberi      1.079618              1.081079    0.001461 -0.000447  0.003427               0.135298          0.001937
+
+Regola: i quintetti contengono informazione utile solo se l'intervallo della differenza
+(modello lineare) e' tutto sotto 0 -> NO
+
+========================================================================
+3. Potenza: servirebbero piu' partite?
+========================================================================
+Partite: 100. Semi-ampiezza attuale dell'intervallo: 0.000646
+  con 2 volte le partite (200): circa 0.000457
+  con 3 volte le partite (300): circa 0.000373
+Un miglioramento si vede solo se e' piu' grande di circa la semi-ampiezza: oggi 0.000646 (0.060% dell'errore).
+Per confronto: le celle (k = 12 contro solo secondi) riducono l'errore di circa lo 0,13% (E7).
+
+========================================================================
+4. Effetti stimati (modello lineare su tutte le partite)
+========================================================================
+Ogni conteggio e' il numero di giocatori di quel ruolo in campo; nella stessa squadra i
+conteggi sommano a 5 (meno i giocatori senza ruolo), quindi conta la differenza tra
+ruoli (seconda colonna: un giocatore di quel ruolo al posto di uno del ruolo 0):
+        punti dopo l'attesa per giocatore in piu'  rispetto al ruolo 0 della stessa squadra
+att_r0                                     0.0187                                    0.0000
+att_r1                                     0.0112                                   -0.0075
+att_r2                                    -0.0090                                   -0.0277
+att_r3                                    -0.0210                                   -0.0397
+dif_r0                                     0.0055                                    0.0000
+dif_r1                                     0.0078                                    0.0023
+dif_r2                                    -0.0076                                   -0.0131
+dif_r3                                    -0.0057                                   -0.0112
+
+Scritti results\blockB\e7_lineups.csv, results\blockB\e7_lineups_coef.csv  (tempo 0.6 min)

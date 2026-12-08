@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shoot or Wait? - AIDM group 12</title>
+<style>
+  :root {
+    --bg: #eceef2; --panel: #ffffff; --ink: #14171c; --muted: #646b75; --line: #e1e4ea; --soft: #f5f6f8;
+    --att: #1d4ed8; --att2: #3b82f6; --def: #b91c1c; --def2: #ef4444; --ball: #f97316;
+    --shoot: #16a34a; --wait: #475569; --toss: #d97706; --unusual: #7c3aed; --noshot: #9ca3af;
+    --board: #0e1014; --board2: #1b1f27; --led: #ff3b30; --amber: #ffb020;
+    --display: "Bahnschrift", "DIN Alternate", "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .07);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--text); background: var(--bg); color: var(--ink); font-size: 14px; }
+
+  /* ------------------------------------------------ tabellone */
+  .board { background: linear-gradient(180deg, var(--board2), var(--board)); color: #e8eaee;
+           border-bottom: 3px solid var(--ball); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+  .board-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+              padding: 14px 26px; max-width: 1640px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 34px; letter-spacing: .04em;
+              text-transform: uppercase; line-height: 1; }
+  .brand h1 span { color: var(--ball); }
+  .brand p { margin: 5px 0 0; color: #9aa3b2; font-size: 13px; letter-spacing: .02em; }
+  .scores { display: flex; align-items: stretch; gap: 14px; }
+  .score { text-align: center; min-width: 132px; padding: 6px 12px; border-radius: 10px; background: #0a0c10;
+           border: 1px solid #2a303b; display: flex; flex-direction: column; justify-content: center; }
+  .score .unit { font-size: 11px; color: #6f7886; letter-spacing: .04em; }
+  .score .lab { font-family: var(--display); font-size: 12px; letter-spacing: .16em; color: #9aa3b2; text-transform: uppercase; }
+  .score .num { font-family: var(--display); font-size: 38px; font-weight: 700; color: var(--amber);
+                font-variant-numeric: tabular-nums; line-height: 1.1; text-shadow: 0 0 14px rgba(255, 176, 32, .35); }
+  .score.win { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(255, 176, 32, .35) inset; }
+  .clock { text-align: center; padding: 6px 14px 8px; border-radius: 12px; background: #050608;
+           border: 1px solid #2a303b; min-width: 210px; }
+  .clock .lab { font-family: var(--display); font-size: 12px; letter-spacing: .2em; color: #9aa3b2; }
+  .led-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .led { position: relative; font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 1;
+         font-variant-numeric: tabular-nums; color: var(--led); text-shadow: 0 0 10px rgba(255, 59, 48, .7), 0 0 28px rgba(255, 59, 48, .35);
+         cursor: ns-resize; outline: none; padding: 0 4px; border-radius: 6px; user-select: none; }
+  .led:focus-visible { box-shadow: 0 0 0 2px rgba(255, 59, 48, .5); }
+  .led .ghost { position: absolute; inset: 0 4px; color: rgba(255, 59, 48, .08); text-shadow: none; }
+  .stepper { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #3a414e; background: #161a21; color: #e8eaee;
+             font-size: 18px; line-height: 1; cursor: pointer; }
+  .stepper:hover { background: #222834; }
+  .clock input[type=range] { width: 100%; accent-color: var(--led); margin: 2px 0 0; }
+  .board-note { justify-self: end; text-align: right; color: #9aa3b2; font-size: 12px; line-height: 1.5; max-width: 330px; }
+  .board-note b { color: #e8eaee; font-weight: 600; }
+
+  /* ------------------------------------------------ pagina */
+  main { display: grid; grid-template-columns: minmax(540px, 1.2fr) minmax(430px, 1fr); gap: 18px;
+         padding: 18px 26px 26px; max-width: 1640px; margin: 0 auto; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .board-in { grid-template-columns: 1fr; } .board-note { justify-self: start; text-align: left; } }
+  .card { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 18px; }
+  .card + .card { margin-top: 16px; }
+  h2 { font-family: var(--display); font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+       margin: 0 0 10px; font-weight: 600; }
+  .note { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+  svg#court { width: 100%; height: auto; display: block; touch-action: none; user-select: none; border-radius: 10px; }
+  #court .tok { cursor: grab; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  #court.dragging .tok, #court.instant .tok { transition: none; }
+  #court.dragging .tok { cursor: grabbing; }
+  #court .tok:hover .body { stroke: #fde68a; stroke-width: .35; }
+
+  .sliders { display: grid; grid-template-columns: 200px 1fr 64px; gap: 10px 14px; align-items: center; margin-top: 14px; }
+  .sliders label { color: var(--muted); font-size: 13px; }
+  .sliders output { font-family: var(--display); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--att); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  button { font: inherit; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff;
+           cursor: pointer; color: var(--ink); transition: background .15s, border-color .15s; }
+  button:hover { background: var(--soft); border-color: #cfd4dc; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.primary:hover { background: #2a303b; }
+  button.on { background: var(--att); color: #fff; border-color: var(--att); }
+  button:disabled { opacity: .5; cursor: default; }
+  select, input[type=number] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+  #status { color: var(--muted); font-size: 12px; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend .grad { width: 170px; height: 10px; border-radius: 5px; }
+
+  /* ------------------------------------------------ consiglio */
+  .verdict { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 14px; color: #fff;
+             background: var(--noshot); transition: background .3s; }
+  .verdict .word { font-family: var(--display); font-size: 40px; font-weight: 700; letter-spacing: .04em; line-height: 1; }
+  .verdict .sub { font-size: 13px; opacity: .9; margin-top: 4px; }
+  #why { margin: 12px 2px 4px; line-height: 1.5; }
+  #tug { width: 100%; display: block; margin-top: 6px; }
+  #rarity { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 12px; line-height: 1.5; font-size: 13px; }
+  #rarity.unusual { display: block; background: #fff7e6; border: 1px solid #f6d79b; }
+  #rarity.far { display: block; background: #fdeeee; border: 1px solid #f3b9b4; }
+  #rarity ul { margin: 4px 0 0 18px; padding: 0; }
+
+  /* ------------------------------------------------ linguette */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px -2px 14px; overflow-x: auto; }
+  .tabs button { border: none; border-radius: 0; background: none; padding: 9px 12px; color: var(--muted);
+                 font-family: var(--display); font-size: 15px; letter-spacing: .04em; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tabs button:hover { color: var(--ink); background: none; }
+  .tabs button.active { color: var(--ink); border-bottom-color: var(--ball); }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .bars div.b { display: grid; grid-template-columns: 200px 1fr 54px; gap: 10px; align-items: center; margin: 7px 0; }
+  .bars .track { background: #eef0f3; height: 12px; border-radius: 6px; overflow: hidden; }
+  .bars .fill { height: 100%; background: linear-gradient(90deg, var(--att), var(--att2)); border-radius: 6px; transition: width .35s ease; }
+  .bars .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  table.facts { width: 100%; border-collapse: collapse; }
+  table.facts td { padding: 6px 0; border-bottom: 1px solid #f0f1f4; }
+  table.facts td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .players div.p { display: grid; grid-template-columns: 24px 112px 1fr; gap: 3px 8px; align-items: center; margin: 9px 0; }
+  .players .dot { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, var(--att2), var(--att)); color: #fff;
+                  font-size: 11px; display: grid; place-items: center; font-weight: 700; }
+  .players select { width: 100%; min-width: 0; }
+  .players .pct { grid-column: 2 / 4; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .players .custom { display: none; grid-column: 2 / 4; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+  .players .custom input { width: 66px; }
+  .players div.p.open .custom { display: flex; }
+
+  .simcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .simcols > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--soft); }
+  .simcols .val { font-family: var(--display); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .simcols .bars div.b { grid-template-columns: 112px 1fr 46px; font-size: 12px; margin: 3px 0; }
+  .story { font-size: 12.5px; line-height: 1.55; margin: 6px 0 0; padding-left: 18px; }
+  .story li { margin-bottom: 6px; }
+  #exinfo { margin-top: 10px; line-height: 1.5; }
+  .simcols > div.did { border-color: var(--ball); background: #fff8f1; box-shadow: 0 0 0 1px var(--ball) inset; }
+  .badge { display: inline-block; font-family: var(--display); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+           background: var(--ball); color: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  .simcols .b.hit span:first-child { font-weight: 700; color: var(--ink); }
+  .simcols .b.hit .fill { background: linear-gradient(90deg, #ea580c, var(--ball)); }
+  .real { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #14171c; color: #e8eaee; line-height: 1.55; font-size: 13px; }
+  .real h3 { margin: 0 0 4px; font-family: var(--display); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+  .real .warn { color: #fca5a5; }
+  .real .muted { color: #9aa3b2; font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="board-in">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+        <defs><radialGradient id="lg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#e2580b"/></radialGradient></defs>
+        <circle cx="23" cy="23" r="21" fill="url(#lg)"/>
+        <g fill="none" stroke="#3b1d07" stroke-width="1.6" stroke-linecap="round">
+          <path d="M2 23h42M23 2v42"/><path d="M8.5 8.5c6.5 6 6.5 23 0 29M37.5 8.5c-6.5 6-6.5 23 0 29"/>
+        </g>
+      </svg>
+      <div>
+        <h1>Shoot <span>or</span> Wait?</h1>
+        <p>An optimal-stopping coach for the 24-second clock</p>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score" id="sR"><div class="lab">Shoot now · R</div><div class="num" id="Rv">-</div><div class="unit">expected points</div></div>
+      <div class="clock">
+        <div class="lab">SHOT CLOCK</div>
+        <div class="led-row">
+          <button class="stepper" id="cminus" title="One second less">&minus;</button>
+          <div class="led" id="led" tabindex="0" title="Scroll, drag up/down or use the arrow keys"><span class="ghost">88.8</span><span id="clockv">14.0</span></div>
+          <button class="stepper" id="cplus" title="One second more">+</button>
+        </div>
+        <input type="range" id="clock" min="0" max="24" step="0.1" value="14" aria-label="Shot clock">
+      </div>
+      <div class="score" id="sC"><div class="lab">Wait · C</div><div class="num" id="Cv">-</div><div class="unit">expected points</div></div>
+    </div>
+    <div class="board-note">Drag the players and the ball; <b>click an attacker</b> to give him the ball.
+      The attack goes towards the basket on the left. Models trained on 100 games of the 2015-16 NBA season (SportVU tracking).</div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <svg id="court" viewBox="-1 -1 59 52"></svg>
+      <div class="legend" id="maplegend" style="display:none">
+        <span>Shot value R if the ball-handler stood here:</span>
+        <span>0.6</span><span class="grad" id="grad"></span><span>1.6 points</span>
+      </div>
+      <div class="sliders">
+        <label for="held">Ball-handler has held the ball for</label>
+        <input type="range" id="held" min="0" max="20" step="1" value="1">
+        <output id="heldv">1 s</output>
+        <label for="speed">Ball-handler speed</label>
+        <input type="range" id="speed" min="0" max="25" step="0.5" value="3">
+        <output id="speedv">3 ft/s</output>
+      </div>
+      <div class="row">
+        <button id="reset" title="Back to the starting point: the loaded example as recorded, or the default formation">Reset</button>
+        <button id="deffor" title="The standard half-court set, the same every time">Default formation</button>
+        <button id="fullbtn" title="Show the whole court, back court included">Full court</button>
+        <button id="mapbtn">Shot-value map</button>
+        <span id="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="verdict" id="verdict">
+        <div><div class="word" id="advice">...</div><div class="sub" id="advsub"></div></div>
+      </div>
+      <p id="why"></p>
+      <svg id="tug" viewBox="0 0 400 74"></svg>
+      <div id="rarity"></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="active" data-tab="t-out">Shot outcomes</button>
+        <button data-tab="t-sit">Situation</button>
+        <button data-tab="t-sim">Play it out</button>
+        <button data-tab="t-pl">Players</button>
+        <button data-tab="t-ex">Real examples</button>
+      </div>
+
+      <div class="panel active" id="t-out">
+        <div class="bars" id="bars"></div>
+        <p class="note" id="foulnote"></p>
+      </div>
+
+      <div class="panel" id="t-sit">
+        <table class="facts" id="facts"></table>
+        <h2 style="margin-top:16px">Value of waiting in this type of situation, by seconds left</h2>
+        <svg id="ccurve" viewBox="0 0 400 120" style="width:100%"></svg>
+        <p class="note">C is the threshold of the optimal policy for this cell (seconds left x type of situation). It falls as the
+          clock runs down: with less time left, waiting is worth less. In the last second it drops to 0 (below the chart).</p>
+      </div>
+
+      <div class="panel" id="t-sim">
+        <div class="row" style="margin-top:0">
+          <button class="primary" id="simbtn">Play it out 2,000 times</button>
+          <span class="note" id="simnote">Same ingredients as the Bellman equation: transitions between types of situation
+            and real 2015-16 moments of each type.</span>
+        </div>
+        <div id="simout"></div>
+      </div>
+
+      <div class="panel players" id="t-pl">
+        <div id="plist"></div>
+        <p class="note">Only the ball-handler's shooting enters the model. Choose a season, then the player (sorted by surname;
+          type a letter to jump). 2015-16 is the season of our data; others come from src/tool_online.py (nba.com).
+          "My %" lets you enter them by hand (another team, a hypothetical player). Shooting skill is corrected towards the
+          league average when a player took few shots, as in the report.</p>
+      </div>
+
+      <div class="panel" id="t-ex">
+        <div class="row" style="margin-top:0">
+          <select id="exsel"><option value="">Choose an example...</option></select>
+          <button id="rand">Random real situation</button>
+        </div>
+        <div id="exinfo" class="note">Each example is a real moment of a real possession: positions, shot clock and players
+          as recorded. Move the players afterwards to see what changes; Reset brings the example back.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const BASKET = [5.25, 25];
+let INIT = null, PLAYERS = {};
+const S = {
+  att: [], def: [], ball: {x: 0, y: 0, z: 4.5}, holder: 0,
+  clock: 14, held: 1, speed: 3, showMap: false, map: null, last: null, tau: null, example: null, modified: false, full: false,
+};
+const DEFAULT = {
+  att: [[30, 25], [21, 6], [21, 44], [4, 3.5], [11, 32]],
+  def: [[26.5, 25], [18, 8.5], [18, 41.5], [6.5, 6], [8.5, 30]],
+};
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------------ campo
+const court = $("court");
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || court).appendChild(e);
+  return e;
+}
+function drawCourt() {
+  court.innerHTML = "";
+  const defs = el("defs", {});
+  // parquet: assi lungo il campo, con giunture sfalsate
+  const pat = el("pattern", {id: "wood", patternUnits: "userSpaceOnUse", width: 18, height: 3.2}, defs);
+  ["#e8c595", "#e3bd8a", "#ecca9c", "#e5c191"].forEach((c, k) => {
+    el("rect", {x: 0, y: k * 0.8, width: 18, height: 0.8, fill: c}, pat);
+    el("line", {x1: (k * 7) % 18, y1: k * 0.8, x2: (k * 7) % 18, y2: k * 0.8 + 0.8, stroke: "#c99a62", "stroke-width": 0.05}, pat);
+  });
+  const sh = el("filter", {id: "shadow", x: "-50%", y: "-50%", width: "200%", height: "200%"}, defs);
+  el("feDropShadow", {dx: 0, dy: 0.25, stdDeviation: 0.3, "flood-color": "#000", "flood-opacity": 0.4}, sh);
+  const gA = el("radialGradient", {id: "gA", cx: "35%", cy: "30%", r: "80%"}, defs);
+  el("stop", {offset: 0, "stop-color": "#60a5fa"}, gA); el("stop", {offset: 1, "stop-color": "#1d4ed8"}, gA);
+  const gD = el("radialGradient", {id: "gD", cx: "35%", cy: "30%", r: "80%"}, defs);
+  el("stop", {offset: 0, "stop-color": "#f87171"}, gD); el("stop", {offset: 1, "stop-color": "#991b1b"}, gD);
+  const gB = el("radialGradient", {id: "gB", cx: "35%", cy: "30%", r: "80%"}, defs);
+  el("stop", {offset: 0, "stop-color": "#fdba74"}, gB); el("stop", {offset: 1, "stop-color": "#c2410c"}, gB);
+
+  const W = S.full ? 94 : 57;                       // campo intero (94 ft) o meta' campo d'attacco + striscia
+  court.setAttribute("viewBox", S.full ? "-1 -1 96 52" : "-1 -1 59 52");
+  el("rect", {x: 0, y: 0, width: W, height: 50, fill: "url(#wood)"});
+  el("rect", {x: 47, y: 0, width: W - 47, height: 50, fill: "#ffffff", opacity: 0.45});  // meta' campo difensiva
+  el("rect", {x: 0, y: 17, width: 19, height: 16, fill: "#b45309", opacity: 0.22});      // area
+  el("circle", {cx: 47, cy: 25, r: 6, fill: "#b45309", opacity: 0.22});
+  if (S.full) el("rect", {x: 75, y: 17, width: 19, height: 16, fill: "#b45309", opacity: 0.22});
+  el("g", {id: "maplayer"});
+  const L = {fill: "none", stroke: "#4a2f17", "stroke-width": 0.2};
+  el("rect", {x: 0, y: 0, width: 47, height: 50, ...L});
+  el("line", {x1: 47, y1: 0, x2: 47, y2: 50, ...L});
+  el("rect", {x: 0, y: 17, width: 19, height: 16, ...L});
+  el("path", {d: "M19 19 A6 6 0 0 1 19 31", ...L});
+  el("path", {d: "M19 19 A6 6 0 0 0 19 31", ...L, "stroke-dasharray": "0.8 0.8"});
+  el("path", {d: "M5.25 21 A4 4 0 0 1 5.25 29", ...L});
+  el("path", {d: "M0 3 L14 2.92 A23.75 23.75 0 0 1 14 47.08 L0 47.08", ...L});
+  el("path", {d: "M47 19 A6 6 0 0 0 47 31", ...L});
+  el("line", {x1: 4, y1: 22, x2: 4, y2: 28, stroke: "#1f2937", "stroke-width": 0.4});
+  el("circle", {cx: BASKET[0], cy: BASKET[1], r: 0.75, fill: "none", stroke: "#ea580c", "stroke-width": 0.32});
+  if (S.full) {                                     // l'altra meta': le stesse linee specchiate in x = 47
+    el("rect", {x: 47, y: 0, width: 47, height: 50, ...L});
+    el("path", {d: "M47 19 A6 6 0 0 1 47 31", ...L});
+    el("rect", {x: 75, y: 17, width: 19, height: 16, ...L});
+    el("path", {d: "M75 19 A6 6 0 0 0 75 31", ...L});
+    el("path", {d: "M75 19 A6 6 0 0 1 75 31", ...L, "stroke-dasharray": "0.8 0.8"});
+    el("path", {d: "M88.75 21 A4 4 0 0 0 88.75 29", ...L});
+    el("path", {d: "M94 3 L80 2.92 A23.75 23.75 0 0 0 80 47.08 L94 47.08", ...L});
+    el("line", {x1: 90, y1: 22, x2: 90, y2: 28, stroke: "#1f2937", "stroke-width": 0.4});
+    el("circle", {cx: 88.75, cy: 25, r: 0.75, fill: "none", stroke: "#ea580c", "stroke-width": 0.32});
+  }
+  el("text", {x: S.full ? 70.5 : 52.2, y: 2.4, "font-size": S.full ? 1.3 : 1.05, fill: "#6b4a2b", "text-anchor": "middle",
+              "font-family": "Bahnschrift, Arial Narrow, sans-serif", "letter-spacing": 0.08}).textContent =
+    S.full ? "BACK COURT (the attack's own half)" : "BACK COURT";
+  el("g", {id: "tokens"});
+  buildTokens();
+}
+
+// gettoni creati una volta sola: poi si aggiorna solo la posizione (cosi' si muovono in modo morbido)
+const TOK = {att: [], def: [], ball: null, ring: null};
+function buildTokens() {
+  const g = $("tokens");
+  TOK.att = []; TOK.def = [];
+  TOK.ring = el("circle", {r: 2.15, fill: "none", stroke: "#f59e0b", "stroke-width": 0.32, "stroke-dasharray": "0.7 0.4",
+                           class: "tok", "pointer-events": "none"}, g);
+  for (let i = 0; i < 5; i++) {
+    const t = el("g", {class: "tok", "data-kind": "def", "data-i": i}, g);
+    el("title", {}, t).textContent = "Defender: drag him";
+    el("circle", {r: 1.3, fill: "url(#gD)", stroke: "#fff", "stroke-width": 0.2, filter: "url(#shadow)", class: "body"}, t);
+    el("text", {y: 0.46, "font-size": 1.25, fill: "#fff", "text-anchor": "middle", "font-weight": 700,
+                "font-family": "Bahnschrift, Arial Narrow, sans-serif", "pointer-events": "none"}, t).textContent = "D";
+    TOK.def.push(t);
+  }
+  for (let i = 0; i < 5; i++) {
+    const t = el("g", {class: "tok", "data-kind": "att", "data-i": i}, g);
+    el("title", {}, t);
+    el("circle", {r: 1.4, fill: "url(#gA)", stroke: "#fff", "stroke-width": 0.2, filter: "url(#shadow)", class: "body"}, t);
+    el("text", {y: 0.48, "font-size": 1.35, fill: "#fff", "text-anchor": "middle", "font-weight": 700,
+                "font-family": "Bahnschrift, Arial Narrow, sans-serif", "pointer-events": "none"}, t).textContent = i + 1;
+    el("text", {y: 3.0, "font-size": 1.15, fill: "#0f172a", "text-anchor": "middle", "font-weight": 600,
+                stroke: "#fff7ed", "stroke-width": 0.35, "paint-order": "stroke", "pointer-events": "none",
+                class: "nm"}, t);
+    TOK.att.push(t);
+  }
+  TOK.ball = el("g", {class: "tok", "data-kind": "ball", "data-i": 0}, g);
+  el("title", {}, TOK.ball).textContent = "Ball: drag it next to an attacker";
+  el("circle", {r: 0.78, fill: "url(#gB)", stroke: "#7c2d12", "stroke-width": 0.14, filter: "url(#shadow)", class: "body"}, TOK.ball);
+  el("path", {d: "M-0.78 0H0.78M0 -0.78V0.78", stroke: "#7c2d12", "stroke-width": 0.1, "pointer-events": "none"}, TOK.ball);
+}
+const place = (node, x, y) => { node.style.transform = `translate(${x}px, ${y}px)`; };
+
+function lastName(p) {
+  if (!p || p.id == null) return p && p.custom ? "custom" : "";
+  const n = (PLAYERS[p.id] || {}).name || "";
+  const parts = n.split(" ");
+  return parts.length > 1 ? parts.slice(1).join(" ") : n;
+}
+function skillOf(p) {
+  const L = INIT.league;
+  return p && p.id != null && PLAYERS[p.id] ? PLAYERS[p.id] : p && p.custom ? p : L;
+}
+function drawTokens() {
+  S.def.forEach((d, i) => place(TOK.def[i], d.x, d.y));
+  S.att.forEach((a, i) => {
+    const t = TOK.att[i];
+    place(t, a.x, a.y);
+    const nm = lastName(a.player);
+    t.querySelector(".nm").textContent = nm;
+    const q = skillOf(a.player), who = nm ? (PLAYERS[a.player.id] ? PLAYERS[a.player.id].name + " (" + PLAYERS[a.player.id].season + ")" : nm) : "League-average player";
+    t.querySelector("title").textContent = `#${i + 1} ${who}\n3PT ${(100 * q.p3).toFixed(1)}% · rim ${(100 * q.p_rim).toFixed(1)}% · other 2-pt ${(100 * q.p_mid).toFixed(1)}%\nClick to give him the ball`;
+  });
+  place(TOK.ball, S.ball.x, S.ball.y);
+  if (S.holder != null) { place(TOK.ring, S.att[S.holder].x, S.att[S.holder].y); TOK.ring.style.opacity = 1; }
+  else TOK.ring.style.opacity = 0;
+}
+
+function drawMap() {
+  const g = $("maplayer");
+  g.innerHTML = "";
+  const lg = $("maplegend");
+  if (!S.showMap || !S.map) { lg.style.display = "none"; return; }
+  const lo = 0.6, hi = 1.6, st = S.map.step;
+  S.map.points.forEach(([x, y, r]) => {
+    el("rect", {x: x - st / 2, y: y - st / 2, width: st, height: st, fill: rColor((r - lo) / (hi - lo)), opacity: 0.72}, g);
+  });
+  lg.style.display = "flex";
+  $("grad").style.background = `linear-gradient(90deg, ${[0, .25, .5, .75, 1].map(rColor).join(",")})`;
+}
+function rColor(t) {             // freddo (R basso, blu) -> neutro (~1,1 punti) -> caldo (R alto, rosso-arancio)
+  t = Math.max(0, Math.min(1, t));
+  const stops = [[0, [37, 99, 235]], [0.5, [245, 240, 230]], [1, [220, 38, 38]]];
+  const j = t <= 0.5 ? 0 : 1, a = stops[j], b = stops[j + 1], k = (t - a[0]) / (b[0] - a[0]);
+  return `rgb(${a[1].map((v, i) => Math.round(v + (b[1][i] - v) * k)).join(",")})`;
+}
+
+// ------------------------------------------------------------------ trascinamento
+let drag = null;
+function svgPoint(evt) {
+  const p = court.createSVGPoint();
+  p.x = evt.clientX; p.y = evt.clientY;
+  return p.matrixTransform(court.getScreenCTM().inverse());
+}
+court.addEventListener("pointerdown", e => {
+  const t = e.target.closest(".tok");
+  if (!t || !t.dataset.kind) return;
+  drag = {kind: t.dataset.kind, i: +t.dataset.i, start: svgPoint(e), moved: false};
+  court.classList.add("dragging");
+  court.setPointerCapture(e.pointerId);
+});
+court.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = svgPoint(e);
+  if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 0.3) drag.moved = true;
+  if (!drag.moved) return;
+  const x = Math.max(0.3, Math.min(S.full ? 93.7 : 56.5, p.x)), y = Math.max(0.3, Math.min(49.7, p.y));
+  S.modified = true;
+  if (drag.kind === "att") {
+    S.att[drag.i].x = x; S.att[drag.i].y = y;
+    if (S.holder === drag.i) { S.ball.x = x + 1.1; S.ball.y = y - 1.0; }
+  } else if (drag.kind === "def") {
+    S.def[drag.i].x = x; S.def[drag.i].y = y;
+  } else {
+    S.ball.x = x; S.ball.y = y; S.holder = null;
+  }
+  drawTokens();
+  request(false);
+});
+court.addEventListener("pointerup", () => {
+  if (!drag) return;
+  if (!drag.moved && drag.kind === "att") giveBall(drag.i);
+  if (drag.kind === "ball") {          // palla lasciata vicino a un attaccante: in mano a lui
+    let best = null, bd = 3;
+    S.att.forEach((a, i) => { const d = Math.hypot(a.x - S.ball.x, a.y - S.ball.y); if (d < bd) { bd = d; best = i; } });
+    if (best != null) giveBall(best, true);
+  }
+  drag = null;
+  court.classList.remove("dragging");
+  drawTokens();
+  request(true);
+});
+function giveBall(i, keepHeld) {
+  if (S.holder !== i && !keepHeld) { S.held = 0; S.modified = true; syncControls(); }
+  S.holder = i;
+  S.ball.x = S.att[i].x + 1.1; S.ball.y = S.att[i].y - 1.0; S.ball.z = 4.5;
+}
+
+// ------------------------------------------------------------------ richieste al programma Python
+let seq = 0, mapTimer = null, reqTimer = null;
+function playerRef(id) {          // 2015-16: id; scaricati da internet: le loro percentuali
+  const q = PLAYERS[id];
+  return q && q.online ? {p3: q.p3, p_rim: q.p_rim, p_mid: q.p_mid, source: q.season + " season (nba.com)"} : {id};
+}
+function payload() {
+  return {
+    attackers: S.att.map(a => ({x: a.x, y: a.y, player: a.player && (a.player.id != null && PLAYERS[a.player.id] ? playerRef(a.player.id)
+             : a.player.custom ? {p3: a.player.p3, p_rim: a.player.p_rim, p_mid: a.player.p_mid} : null)})),
+    defenders: S.def.map(d => ({x: d.x, y: d.y})),
+    ball: S.ball, handler: null, shot_clock: S.clock, held_sec: S.held, handler_speed: S.speed, tau: S.tau,
+  };
+}
+function request(final) {
+  clearTimeout(reqTimer);
+  reqTimer = setTimeout(async () => {
+    const my = ++seq;
+    try {
+      const r = await fetch("/api/decide", {method: "POST", headers: {"Content-Type": "application/json"},
+                                           body: JSON.stringify(payload())});
+      const o = await r.json();
+      if (my === seq) show(o);
+      $("status").textContent = "";
+    } catch (err) { $("status").textContent = "The Python program is not answering."; }
+  }, 60);
+  if (final && S.showMap) requestMap();
+}
+function requestMap() {
+  clearTimeout(mapTimer);
+  mapTimer = setTimeout(async () => {
+    $("status").textContent = "computing the map...";
+    const r = await fetch("/api/map", {method: "POST", headers: {"Content-Type": "application/json"},
+                                       body: JSON.stringify(payload())});
+    S.map = await r.json();
+    $("status").textContent = "";
+    drawMap();
+  }, 250);
+}
+
+// ------------------------------------------------------------------ simulazione
+const END_ORDER = ["made", "and_one", "fouled", "missed_oreb", "missed_dreb", "turnover", "personal_foul", "clock_out"];
+const END_SHORT = {made: "Made", and_one: "Made + foul", fouled: "Free throws", missed_oreb: "Miss, off. reb.",
+                   missed_dreb: "Miss, def. reb.", turnover: "Turnover", personal_foul: "Non-shooting foul",
+                   clock_out: "Clock ran out"};
+let simSeed = 0;
+async function runSim() {
+  const box = $("simout");
+  box.innerHTML = '<p class="note">Playing...</p>';
+  const body = Object.assign(payload(), {seed: simSeed++});
+  const r = await fetch("/api/simulate", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify(body)});
+  const o = await r.json();
+  if (o.error) { box.innerHTML = `<p class="note">${o.error}</p>`; return; }
+  // esempio vero caricato: che cosa ha fatto il giocatore e come e' finita l'azione
+  const ex = S.example != null ? INIT.examples[S.example] : null, real = ex && ex.real ? ex.real : null;
+  const did = real ? (ex.player_took_shot ? "shoot" : "wait") : null;
+  const col = (title, s, ref, refName, which) => {
+    if (!s) return `<div><div class="note">${title}</div><p class="note">No shot is available now.</p></div>`;
+    const mark = did === which ? real.end : null;
+    const bars = END_ORDER.filter(e => s.ends[e] > 0.0005 || e === mark).map(e =>
+      `<div class="b${e === mark ? " hit" : ""}"><span title="${e === mark ? "the real ending" : ""}">${END_SHORT[e]}${e === mark ? " ◀" : ""}</span><div class="track"><div class="fill" style="width:${100 * s.ends[e]}%"></div></div>
+       <span class="num">${(100 * s.ends[e]).toFixed(1)}%</span></div>`).join("");
+    const extra = s.mean_wait != null && title.startsWith("If he waits")
+      ? `<div class="note">${(100 * s.share_shot).toFixed(0)}% end with a shot, on average ${s.mean_wait.toFixed(1)} s later</div>` : "";
+    return `<div class="${did === which ? "did" : ""}"><div class="note">${title}${did === which ? '<span class="badge">what he did</span>' : ""}</div><div class="val">${s.mean.toFixed(2)} pts</div>
+      <div class="note">average of ${s.n.toLocaleString()} possessions (&plusmn;${(1.96 * s.se).toFixed(2)}); the model's ${refName} = ${ref == null ? "-" : ref.toFixed(2)}</div>
+      ${extra}<div class="bars" style="margin-top:6px">${bars}</div></div>`;
+  };
+  const stories = (o.wait.stories || []).map(st => "<li>" + st.map(step => {
+    if (step.cluster == null) return `${step.tau} s: <b>${o.end_names[step.event]}</b> (${step.points.toFixed(2)} pts)`;
+    const lab = o.labels[step.cluster] || ("cluster " + step.cluster);
+    const noShot = () => !step.why ? "no shot allowed"
+      : step.why === "unusual" ? `unusual shot (propensity ${(100 * step.prop).toFixed(1)}%)`
+      : o.no_shot_names[step.why];
+    const rc = step.R == null ? noShot() : `R ${step.R.toFixed(2)} ${step.shoot ? "&ge;" : "&lt;"} C ${step.C.toFixed(2)}`;
+    const ev = step.event ? ` &rarr; <b>shoots: ${o.end_names[step.event]}</b> (${step.points.toFixed(2)} pts)` : "";
+    if (step.event === "clock_out") return `${step.tau} s: ${lab}, ${rc} &rarr; <b>${o.end_names[step.event]}</b>`;
+    return `${step.tau} s: ${lab}, ${rc}${ev}`;
+  }).join(" &rarr; ") + "</li>").join("");
+  let realBox = "";
+  if (real) {
+    const sim = did === "shoot" ? o.shoot : o.wait;
+    const share = sim && sim.ends[real.end] != null ? (100 * sim.ends[real.end]).toFixed(1) : null;
+    const name = ex.attackers[0].name || "the ball-handler";
+    const when = real.seconds_later === 0 ? "at this very moment" : `${real.seconds_later} s later`;
+    const shot = real.shot_value && ["made", "and_one", "missed_oreb", "missed_dreb", "fouled"].includes(real.end)
+      ? ` (${real.shooter || "?"}, ${real.shot_value}-point attempt${real.dist != null ? " from " + real.dist.toFixed(0) + " ft" : ""})` : "";
+    const ptsNote = Math.abs(real.y - real.points) > 1e-6
+      ? ` Counted like the simulation: <b>${real.y.toFixed(2)}</b> points (${real.end === "missed_oreb" ? "an offensive rebound is worth " + INIT.v_oreb.toFixed(2) + " on average" : "a non-shooting foul is worth its average value"}; on the scoreboard ${real.points.toFixed(0)}).`
+      : "";
+    realBox = `<div class="real"><h3>What really happened</h3>
+      ${name} ${did === "shoot" ? "<b>shot</b>" : "<b>did not shoot</b>"} at this moment. ${when.charAt(0).toUpperCase() + when.slice(1)} the possession ended with a
+      <b>${o.end_names[real.end]}</b>${shot}: <b>${real.points.toFixed(0)}</b> points.${ptsNote}
+      ${share != null ? `<br>In the simulation of the same choice (column marked "what he did", ending marked ◀) this ending happens in <b>${share}%</b> of the possessions; their average is ${sim.mean.toFixed(2)} points.` : ""}
+      ${S.modified ? '<br><span class="warn">You changed the situation after loading the example: the real outcome refers to the original one (press Reset).</span>' : ""}
+      <div class="muted" style="margin-top:6px">One real possession is a single draw: it cannot say whether the model is right. The model is checked
+      against real points over 50,000 real moments in the report (experiment E6).</div></div>`;
+  }
+  box.innerHTML = `<div class="simcols">${col("If he shoots now", o.shoot, o.R, "R", "shoot")}${col("If he waits (then plays optimally)", o.wait, o.C, "C", "wait")}</div>${realBox}
+    <h2 style="margin-top:16px">Three simulated possessions in which he waits</h2>
+    <ol class="story">${stories}</ol>
+    <p class="note">Each second the simulation draws the next type of situation with the transition probabilities, then
+      a real 2015-16 moment of that type and clock: it shoots if that moment's R is at least the threshold C. Points
+      after an offensive rebound or a non-shooting foul are their average values. The two averages should match R and C:
+      a check that the simulation and the Bellman equation agree (not a validation of the model on real games).</p>`;
+}
+
+// ------------------------------------------------------------------ risultati
+const COLORS = {"SHOOT": "var(--shoot)", "WAIT": "var(--wait)", "TOSS-UP": "var(--toss)",
+                "UNUSUAL SHOT: WAIT": "var(--unusual)", "NO SHOT": "var(--noshot)"};
+const SUBS = {"SHOOT": "Shooting now is worth more than waiting", "WAIT": "Waiting is worth more than shooting now",
+              "TOSS-UP": "Too close to call: within the model's noise", "UNUSUAL SHOT: WAIT": "Players almost never shoot here",
+              "NO SHOT": "No shot is available"};
+const OUTCOMES = [
+  ["made", "Made"], ["and_one", "Made + foul (and-one)"], ["fouled", "Fouled, free throws"],
+  ["missed_oreb", "Missed, offensive rebound"], ["missed_dreb", "Missed, defensive rebound"],
+];
+const f2 = x => (x == null ? "-" : x.toFixed(2));
+const pct = x => (x == null ? "-" : (100 * x).toFixed(1) + "%");
+
+// numeri che scorrono verso il nuovo valore
+const shown = {};
+function tween(id, to) {
+  const node = $(id);
+  if (to == null) { node.textContent = "-"; shown[id] = null; return; }
+  const from = shown[id] == null ? to : shown[id], t0 = performance.now(), dur = 280;
+  shown[id] = to;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    node.textContent = (from + (to - from) * e).toFixed(2);
+    if (k < 1 && shown[id] === to) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function show(o) {
+  S.last = o;
+  $("simout").innerHTML = "";   // la simulazione vale per la situazione di prima
+  $("advice").textContent = o.advice_en;
+  const bits = [];
+  if (o.available && o.R != null) bits.push(`R − C = ${(o.R - o.C >= 0 ? "+" : "")}${(o.R - o.C).toFixed(2)} points`);
+  if (o.value) bits.push(`${o.value}-point attempt`);
+  bits.push(`${o.tau} s left`);
+  $("advsub").textContent = (o.advice_en === "SHOOT" || o.advice_en === "WAIT" ? "" : SUBS[o.advice_en] + " · ") + bits.join(" · ");
+  $("verdict").style.background = COLORS[o.advice_en] || "var(--noshot)";
+  $("why").textContent = o.why_en;
+  showRarity(o.rarity);
+  tween("Rv", o.available && o.R != null ? o.R : null);
+  tween("Cv", o.C);
+  $("sR").classList.toggle("win", o.available && o.R != null && o.R >= o.C);
+  $("sC").classList.toggle("win", !(o.available && o.R != null && o.R >= o.C));
+  drawTug(o);
+  const bars = $("bars");
+  bars.innerHTML = "";
+  if (o.p) {
+    OUTCOMES.forEach(([k, lab]) => {
+      const d = document.createElement("div"); d.className = "b";
+      d.innerHTML = `<span>${lab}</span><div class="track"><div class="fill" style="width:${100 * o.p[k]}%"></div></div>
+                     <span class="num">${pct(o.p[k])}</span>`;
+      bars.appendChild(d);
+    });
+    $("foulnote").textContent =
+      `A ${o.value}-point attempt. Of the R = ${f2(o.R)} points, ${f2(o.foul_points)} come from free throws ` +
+      `(free-throw rate ${(100 * INIT.ft).toFixed(1)}%); an offensive rebound is worth ${f2(INIT.v_oreb)} points on average.`;
+  } else {
+    bars.innerHTML = '<p class="note">No shot is available in this situation.</p>';
+    $("foulnote").textContent = "";
+  }
+  const F = o.features, rows = [
+    ["Type of situation (cluster " + o.cluster + ")", o.cluster_label],
+    ["Second of the clock used by the model (tau)", o.tau + " s" + (S.tau != null ? " (as in the real possession)" : "")],
+    ["Ball-handler", "#" + (o.handler + 1) + " " + (lastName(S.att[o.handler].player) || "(league average)")],
+    ["Distance from the basket", F.dist_basket.toFixed(1) + " ft" + (F.three_zone ? " (three-pointer)" : "")],
+    ["Nearest defender", F.def_dist1.toFixed(1) + " ft"],
+    ["Most open team-mate within 28 ft (defender distance)", F.mate_open_best == null ? "none" : F.mate_open_best.toFixed(1) + " ft"],
+    ["Defenders closer to the basket than him", F.n_def_closer_to_basket],
+    ["His shooting in this zone (" + {"3": "three", "rim": "at the rim", "mid": "other two"}[o.zone] + ")",
+      pct(o.shooter_p_zone) + " (" + ({"percentuale data": "given by hand", "giocatore della stagione": "2015-16 season",
+       "media della lega": "league average", "tiri dati (corretti)": "given shots"}[o.skill_from] || o.skill_from) + ")"],
+    ["Propensity: how often players shoot here", o.prop == null ? "-" : pct(o.prop) + (o.prop < INIT.min_prop ? " (below 5%)" : "")],
+  ];
+  $("facts").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  drawCurve(o);
+}
+
+const fmtR = v => (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1));
+function showRarity(r) {
+  const box = $("rarity");
+  box.className = "";
+  if (!r || r.level === "ok") { box.innerHTML = ""; return; }
+  box.className = r.level;
+  const share = (100 * r.pct).toFixed(r.pct >= 0.995 ? 1 : 0);
+  const head = r.level === "far"
+    ? `<b>Far from the data.</b> This situation is more unusual than ${share}% of the real moments with a ball-handler in the front court: the models have seen almost nothing like it, so take R and C with caution.`
+    : `<b>Unusual situation.</b> More unusual than ${share}% of the real moments with a ball-handler in the front court.`;
+  const list = r.out_of_range.map(f => `<li>${f.name}: ${fmtR(f.value)}${f.unit} (99% of real moments: ${fmtR(f.lo)} to ${fmtR(f.hi)}${f.unit})</li>`).join("");
+  box.innerHTML = head + (list ? `<ul>${list}</ul>` : "");
+}
+
+// "tiro alla fune": R - C da -0,5 (aspetta) a +0,5 (tira), fascia di indifferenza al centro
+function drawTug(o) {
+  const s = $("tug"); s.innerHTML = "";
+  const g = (t, a, p) => el(t, a, p || s);
+  const span = 0.5, X = v => 200 + 172 * Math.max(-1, Math.min(1, v / span));
+  const defs = g("defs", {});
+  const lg = g("linearGradient", {id: "tugg", x1: 0, x2: 1, y1: 0, y2: 0}, defs);
+  [[0, "#475569"], [0.45, "#cbd5e1"], [0.5, "#fde68a"], [0.55, "#bbf7d0"], [1, "#16a34a"]].forEach(([k, c]) =>
+    g("stop", {offset: k, "stop-color": c}, lg));
+  g("rect", {x: 20, y: 26, width: 360, height: 14, rx: 7, fill: "url(#tugg)"});
+  g("rect", {x: X(-INIT.indiff), y: 22, width: X(INIT.indiff) - X(-INIT.indiff), height: 22, rx: 4, fill: "#f59e0b", opacity: 0.35});
+  g("line", {x1: 200, y1: 18, x2: 200, y2: 48, stroke: "#14171c", "stroke-width": 1, opacity: 0.4});
+  const lab = (x, txt, anchor, col) => { g("text", {x, y: 14, "font-size": 11, "text-anchor": anchor, fill: col,
+    "font-family": "Bahnschrift, Arial Narrow, sans-serif", "letter-spacing": 1.2, "font-weight": 700}).textContent = txt; };
+  lab(20, "◀ WAIT", "start", "#475569"); lab(200, "TOSS-UP", "middle", "#b45309"); lab(380, "SHOOT ▶", "end", "#16a34a");
+  [-0.5, -0.25, 0, 0.25, 0.5].forEach(v => {
+    g("text", {x: X(v), y: 60, "font-size": 9.5, fill: "#8a909a", "text-anchor": "middle"}).textContent = (v > 0 ? "+" : "") + v.toFixed(2);
+  });
+  g("text", {x: 200, y: 72, "font-size": 9.5, fill: "#8a909a", "text-anchor": "middle"}).textContent = "R − C (points)";
+  if (o.available && o.R != null) {
+    const d = o.R - o.C, x = X(d);
+    g("rect", {x: x - 22, y: 23, width: 44, height: 20, rx: 10, fill: "#14171c", stroke: "#fff", "stroke-width": 2.5});
+    g("text", {x, y: 37, "font-size": 11, fill: "#fff", "text-anchor": "middle", "font-weight": 700,
+               "font-family": "Bahnschrift, Arial Narrow, sans-serif"}).textContent =
+      (d >= 0 ? "+" : "") + d.toFixed(2);
+  }
+}
+
+function drawCurve(o) {
+  const s = $("ccurve"); s.innerHTML = "";
+  const g = (t, a) => el(t, a, s);
+  const C = o.C_curve, ymax = 1.6, ymin = 0.6;
+  const X = t => 30 + 360 * (24 - t) / 24, Y = v => 100 - 88 * (Math.max(ymin, Math.min(ymax, v)) - ymin) / (ymax - ymin);
+  [0.6, 0.8, 1.0, 1.2, 1.4, 1.6].forEach(v => {
+    g("line", {x1: 30, y1: Y(v), x2: 390, y2: Y(v), stroke: "#eef0f3"});
+    g("text", {x: 24, y: Y(v) + 3, "font-size": 9, fill: "#8a909a", "text-anchor": "end"}).textContent = v.toFixed(1);
+  });
+  [24, 18, 12, 6, 0].forEach(t => {
+    g("text", {x: X(t), y: 114, "font-size": 9, fill: "#8a909a", "text-anchor": "middle"}).textContent = t + " s";
+  });
+  g("path", {d: C.map((v, t) => (t ? "L" : "M") + X(t) + " " + Y(v)).join(" "), fill: "none",
+             stroke: "var(--wait)", "stroke-width": 2.2});
+  g("circle", {cx: X(o.tau), cy: Y(o.C), r: 4.5, fill: "var(--wait)"});
+  if (o.available && o.R != null) {
+    g("line", {x1: 30, y1: Y(o.R), x2: 390, y2: Y(o.R), stroke: "var(--att)", "stroke-dasharray": "4 3"});
+    g("text", {x: 388, y: Y(o.R) - 4, "font-size": 9, fill: "var(--att)", "text-anchor": "end"}).textContent = "R of this shot";
+  }
+}
+
+// ------------------------------------------------------------------ giocatori
+// Scelta in due passi: prima la "stagione" (media della lega, una stagione, percentuali
+// proprie), poi il giocatore di quella stagione, in ordine di cognome.
+let SEASONS = [], BYSEASON = {};
+function surnameKey(n) {                // "Stephen Curry" -> "Curry, Stephen"; "Bobby Portis Jr." -> "Portis Jr., Bobby"
+  const parts = n.trim().split(/\s+/);
+  if (parts.length < 2) return n;
+  return parts.slice(1).join(" ") + ", " + parts[0];
+}
+function buildPlayers() {
+  INIT.players.forEach(p => {
+    PLAYERS[p.id] = p;
+    (BYSEASON[p.season] = BYSEASON[p.season] || []).push(p);
+  });
+  SEASONS = Object.keys(BYSEASON).sort((a, b) => (a === "2015-16" ? -1 : b === "2015-16" ? 1 : b.localeCompare(a)));
+  SEASONS.forEach(s => BYSEASON[s].sort((a, b) => surnameKey(a.name).localeCompare(surnameKey(b.name))));
+  const box = $("plist"); box.innerHTML = "";
+  const seasonOpts = `<option value="avg">League average</option>` +
+    SEASONS.map(s => `<option value="${s}">${s}</option>`).join("") + `<option value="custom">My %</option>`;
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement("div"); d.className = "p"; d.id = "p" + i;
+    d.innerHTML = `<span class="dot">${i + 1}</span>
+      <select id="ps${i}">${seasonOpts}</select>
+      <select id="pl${i}"></select>
+      <span class="pct" id="pp${i}"></span>
+      <div class="custom">Percentages for this player:
+        3PT <input type="number" min="0" max="100" step="0.5" id="c3${i}">
+        rim <input type="number" min="0" max="100" step="0.5" id="cr${i}">
+        other 2 <input type="number" min="0" max="100" step="0.5" id="cm${i}"></div>`;
+    box.appendChild(d);
+    $("ps" + i).addEventListener("change", e => {
+      const v = e.target.value, p = S.att[i].player, L = INIT.league;
+      if (v === "avg") S.att[i].player = null;
+      else if (v === "custom") {        // parte dalle percentuali che aveva
+        const src = p && p.id != null ? PLAYERS[p.id] : p && p.custom ? p : L;
+        S.att[i].player = {custom: true, p3: src.p3, p_rim: src.p_rim, p_mid: src.p_mid};
+      } else S.att[i].player = {season: v};   // stagione scelta, giocatore ancora no
+      S.modified = true; refreshPlayers(); drawTokens(); request(true);
+    });
+    $("pl" + i).addEventListener("change", e => {
+      S.att[i].player = e.target.value ? {id: PLAYERS[e.target.value].id} : {season: $("ps" + i).value};
+      S.modified = true; refreshPlayers(); drawTokens(); request(true);
+    });
+    ["c3", "cr", "cm"].forEach(k => $(k + i).addEventListener("change", () => {
+      const v = k2 => parseFloat($(k2 + i).value) / 100;
+      const L = INIT.league;
+      S.att[i].player = {custom: true, p3: isNaN(v("c3")) ? L.p3 : v("c3"), p_rim: isNaN(v("cr")) ? L.p_rim : v("cr"),
+                         p_mid: isNaN(v("cm")) ? L.p_mid : v("cm")};
+      refreshPlayers(); drawTokens(); request(true);
+    }));
+  }
+}
+function fillPlayerSelect(i, season, id) {
+  const sel = $("pl" + i);
+  if (sel.dataset.season !== season) {          // ricostruisce la lista solo se cambia stagione
+    sel.innerHTML = `<option value="">Choose a player...</option>` + (BYSEASON[season] || []).map(q =>
+      `<option value="${q.id}">${surnameKey(q.name)}${q.teams ? " (" + q.teams + ")" : ""}</option>`).join("");
+    sel.dataset.season = season;
+  }
+  sel.value = id == null ? "" : String(id);
+}
+function refreshPlayers() {
+  for (let i = 0; i < 5; i++) {
+    const p = S.att[i].player;
+    const known = p && p.id != null && PLAYERS[p.id];
+    const mode = !p ? "avg" : p.custom ? "custom" : known ? PLAYERS[p.id].season : p.season || "avg";
+    $("ps" + i).value = mode;
+    const sel = $("pl" + i);
+    sel.style.visibility = mode === "avg" || mode === "custom" ? "hidden" : "visible";
+    if (sel.style.visibility === "visible") fillPlayerSelect(i, mode, known ? p.id : null);
+    const q = skillOf(p);
+    $("p" + i).classList.toggle("open", mode === "custom");
+    $("pp" + i).textContent =
+      `3PT ${(100 * q.p3).toFixed(1)}% · at the rim ${(100 * q.p_rim).toFixed(1)}% · other 2-pt ${(100 * q.p_mid).toFixed(1)}%`;
+    $("c3" + i).value = (100 * q.p3).toFixed(1);
+    $("cr" + i).value = (100 * q.p_rim).toFixed(1);
+    $("cm" + i).value = (100 * q.p_mid).toFixed(1);
+  }
+}
+
+// ------------------------------------------------------------------ comandi, cronometro ed esempi
+function syncControls() {
+  $("clock").value = S.clock;
+  $("clockv").textContent = S.clock.toFixed(1);
+  $("held").value = S.held;
+  $("heldv").textContent = S.held + " s";
+  $("speed").value = S.speed;
+  $("speedv").textContent = S.speed + " ft/s";
+}
+function setClock(v, final) {
+  S.clock = Math.round(10 * Math.max(0, Math.min(24, v))) / 10;
+  S.tau = null;                       // il cronometro e' stato toccato: secondo normale
+  S.modified = true;
+  syncControls(); request(final);
+}
+function bindControls() {
+  [["held", v => S.held = v], ["speed", v => S.speed = v]].forEach(([id, set]) => {
+    const inp = $(id);
+    inp.addEventListener("input", () => { set(parseFloat(inp.value)); S.modified = true; syncControls(); request(false); });
+    inp.addEventListener("change", () => request(true));
+  });
+  const clk = $("clock");
+  clk.addEventListener("input", () => setClock(parseFloat(clk.value), false));
+  clk.addEventListener("change", () => request(true));
+  $("cminus").addEventListener("click", () => setClock(Math.ceil(S.clock) - 1, true));
+  $("cplus").addEventListener("click", () => setClock(Math.floor(S.clock) + 1, true));
+  const led = $("led");
+  led.addEventListener("wheel", e => { e.preventDefault(); setClock(S.clock + (e.deltaY < 0 ? 0.5 : -0.5), true); }, {passive: false});
+  led.addEventListener("keydown", e => {
+    const d = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[e.key];
+    if (d) { e.preventDefault(); setClock(S.clock + (e.shiftKey ? 0.1 : 1) * d, true); }
+  });
+  let ldrag = null;
+  led.addEventListener("pointerdown", e => { ldrag = {y: e.clientY, v: S.clock}; led.setPointerCapture(e.pointerId); });
+  led.addEventListener("pointermove", e => { if (ldrag) setClock(ldrag.v + (ldrag.y - e.clientY) / 12, false); });
+  led.addEventListener("pointerup", () => { if (ldrag) { ldrag = null; request(true); } });
+
+  $("reset").addEventListener("click", () => {     // l'esempio caricato com'era, oppure la formazione standard
+    if (S.example != null) loadExample(S.example); else { resetPositions(); request(true); }
+  });
+  $("deffor").addEventListener("click", () => {
+    S.example = null; S.tau = null; S.modified = false;
+    $("exsel").value = "";
+    $("exinfo").innerHTML = "Default formation: a standard half-court set.";
+    resetPositions(); request(true);
+  });
+  $("fullbtn").addEventListener("click", () => setFull(!S.full));
+  $("mapbtn").addEventListener("click", e => {
+    S.showMap = !S.showMap;
+    e.currentTarget.classList.toggle("on", S.showMap);
+    if (S.showMap) requestMap(); else drawMap();
+  });
+  $("simbtn").addEventListener("click", runSim);
+  $("exsel").addEventListener("change", e => { if (e.target.value !== "") loadExample(+e.target.value); });
+  $("rand").addEventListener("click", () => {
+    const idx = INIT.examples.map((x, i) => [x, i]).filter(([x]) => x.kind === "random").map(([, i]) => i);
+    if (idx.length) loadExample(idx[Math.floor(Math.random() * idx.length)]);
+  });
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === b.dataset.tab));
+  }));
+}
+function setFull(on) {          // ridisegna il campo (intero o mezzo) e rimette i giocatori senza animazione
+  S.full = on;
+  $("fullbtn").classList.toggle("on", on);
+  court.classList.add("instant");
+  drawCourt(); drawTokens(); drawMap();
+  requestAnimationFrame(() => requestAnimationFrame(() => court.classList.remove("instant")));
+}
+function resetPositions() {
+  S.att = DEFAULT.att.map(([x, y], i) => ({x, y, player: S.att[i] ? S.att[i].player : null}));
+  S.def = DEFAULT.def.map(([x, y]) => ({x, y}));
+  giveBall(0, true);
+  drawTokens();
+}
+const KIND_EN = {cluster: "Types of situation (one per cluster)", clear_shot: "Clear shot", clear_wait: "Clear wait", borderline: "Borderline decision",
+                 foul_seeking: "Seeking the foul (defender on him)", unusual: "Unusual shot (propensity < 5%)"};
+const OUT_EN = {shot_made: "made shot", shot_missed: "missed shot", foul: "foul", turnover: "turnover"};
+function buildExamples() {
+  const sel = $("exsel");
+  const groups = {};
+  INIT.examples.forEach((x, i) => {
+    if (x.kind === "random") return;
+    (groups[x.kind] = groups[x.kind] || []).push([x, i]);
+  });
+  const order = Object.keys(groups).sort((a, b) => (a === "cluster" ? -1 : b === "cluster" ? 1 : 0));
+  order.forEach(k => {
+    const list = groups[k];
+    const og = document.createElement("optgroup"); og.label = KIND_EN[k] || k;
+    list.forEach(([x, i]) => {
+      const o = document.createElement("option"); o.value = i;
+      o.textContent = x.kind === "cluster"
+        ? `Cluster ${x.cluster}: ${INIT.clusters[x.cluster] || ""}`
+        : `${x.attackers[0].name || "?"}, ${x.shot_clock.toFixed(0)} s left`;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+}
+function loadExample(i) {
+  const x = INIT.examples[i];
+  S.example = i; S.modified = false;
+  S.att = x.attackers.map(a => ({x: a.x, y: a.y, player: a.id != null && PLAYERS[a.id] ? {id: a.id} : null}));
+  S.def = x.defenders.map(d => ({x: d.x, y: d.y}));
+  S.ball = {x: x.ball.x, y: x.ball.y, z: x.ball.z == null ? 4.5 : x.ball.z};
+  const d0 = Math.hypot(S.att[0].x - S.ball.x, S.att[0].y - S.ball.y);
+  S.holder = d0 < 4 && S.ball.z < 11 ? 0 : null;     // come il modello: vicino e palla non in aria
+  S.clock = Math.max(0, Math.min(24, x.shot_clock));
+  S.tau = x.tau;          // secondo della catena (tau ancorato alla fine dell'azione) finche' non si muove il cronometro
+  S.held = Math.min(20, x.touch_sec);
+  S.speed = x.handler_speed == null ? 3 : Math.min(25, Math.round(2 * x.handler_speed) / 2);
+  const far = [...S.att, ...S.def, S.ball].some(q => q.x > 56.5);
+  if (far && !S.full) setFull(true);        // giocatori nella meta' campo difensiva: campo intero
+  syncControls(); refreshPlayers(); drawTokens(); request(true);
+  const took = x.player_took_shot ? "he <b>shot</b> at this moment" : "he did <b>not</b> shoot at this moment";
+  const end = OUT_EN[x.chance_outcome] || x.chance_outcome || "?";
+  $("exinfo").innerHTML =
+    (x.kind === "cluster"
+      ? `<b>Type of situation: cluster ${x.cluster} (${INIT.clusters[x.cluster] || ""}).</b> The real moment closest to the centre of the cluster, with the same features and weights as the k-means. `
+      : `<b>${x.kind === "random" ? "Random real situation" : KIND_EN[x.kind] || x.title}.</b> `) +
+    `Game ${x.game_id}, ${x.shot_clock.toFixed(1)} s on the shot clock, ball with ${x.attackers[0].name || "?"}: ${took}. ` +
+    `The possession ended with a ${end} (${x.chance_points == null ? "?" : x.chance_points} points).`;
+}
+
+// ------------------------------------------------------------------ avvio
+(async function start() {
+  INIT = await (await fetch("/api/init")).json();
+  S.speed = Math.round(2 * INIT.speed_median) / 2;
+  drawCourt(); buildPlayers(); bindControls(); buildExamples();
+  if (!INIT.can_simulate) {
+    $("simbtn").disabled = true;
+    $("simnote").textContent = "Simulation not available: run 'python src/tool_sim.py build' once.";
+  }
+  court.classList.add("instant");     // prima disposizione senza animazione
+  resetPositions(); refreshPlayers(); syncControls(); request(true);
+  requestAnimationFrame(() => requestAnimationFrame(() => court.classList.remove("instant")));
+})();
+</script>
+</body>
+</html>

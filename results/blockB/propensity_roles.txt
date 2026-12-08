@@ -1,0 +1,30 @@
+
+====================================================================
+Iper-ruoli nella propensione: confronto (random forest, 5 gruppi di partite)
+====================================================================
+Stati con tiro disponibile: 96,525   con tiro preso: 17,155 (17.8%)
+Stati con iper-ruolo del portatore: 100.0%; del difensore: 100.0%
+Quota di stati con tiro preso per iper-ruolo del portatore (NaN = senza ruolo):
+        size   mean
+ruolo              
+0.0    38008  0.151
+1.0    25700  0.199
+2.0    23297  0.192
+3.0     9520  0.193
+
+Addestramento... senza ruoli fatta... con ruoli fatta.
+
+                        log-loss    Brier     AUC
+senza ruoli               0.2669   0.0842  0.9192
+con ruoli                 0.2712   0.0852  0.9199
+
+Differenza di log-loss (con - senza ruoli): +0.0043  [+0.0033; +0.0052]
+Regola: i ruoli si adottano solo se l'intervallo e' tutto sotto 0 -> NON adottare
+
+Effetto sul vincolo (quota di stati e di tiri veri ammessi):
+  min 0.01: senza ruoli stati 0.716 tiri 0.997 | con ruoli stati 0.792 tiri 0.999
+  min 0.02: senza ruoli stati 0.647 tiri 0.994 | con ruoli stati 0.704 tiri 0.996
+  min 0.05: senza ruoli stati 0.536 tiri 0.984 | con ruoli stati 0.574 tiri 0.989
+  min 0.10: senza ruoli stati 0.440 tiri 0.961 | con ruoli stati 0.458 tiri 0.969
+  min 0.20: senza ruoli stati 0.321 tiri 0.884 | con ruoli stati 0.325 tiri 0.892
+Stati che cambiano lato rispetto al 5%: 5.8%

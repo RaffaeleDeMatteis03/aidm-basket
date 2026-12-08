@@ -1,0 +1,138 @@
+Tiri: 17,041   partite: 100
+Variabili (17): dist_basket, angle, three_zone, def_dist1, def_dist2, n_def_closer_to_basket, handler_speed, mate_open_best, mate_open_none, mate_open_mean, shot_clock_clean, n_off_near_rim, n_def_near_rim, off_best_dist_rim, reb_edge, shooter_p_zone, touch_sec
+
+Random forest: 30 combinazioni
+  foglia>=  5  variabili= 2  log_loss=1.1776  brier=0.6406  err_punti=0.038/0.072  profondita=30.9  (9 s)
+  foglia>=  5  variabili= 3  log_loss=1.1766  brier=0.6400  err_punti=0.038/0.077  profondita=31.1  (12 s)
+  foglia>=  5  variabili= 5  log_loss=1.1761  brier=0.6397  err_punti=0.039/0.088  profondita=30.5  (17 s)
+  foglia>=  5  variabili= 7  log_loss=1.1778  brier=0.6408  err_punti=0.045/0.091  profondita=29.6  (22 s)
+  foglia>=  5  variabili=11  log_loss=1.1787  brier=0.6411  err_punti=0.051/0.113  profondita=31.2  (32 s)
+  foglia>= 10  variabili= 2  log_loss=1.1784  brier=0.6407  err_punti=0.034/0.072  profondita=26.2  (9 s)
+  foglia>= 10  variabili= 3  log_loss=1.1757  brier=0.6396  err_punti=0.034/0.055  profondita=26.3  (11 s)
+  foglia>= 10  variabili= 5  log_loss=1.1744  brier=0.6391  err_punti=0.037/0.066  profondita=26.0  (15 s)
+  foglia>= 10  variabili= 7  log_loss=1.1760  brier=0.6397  err_punti=0.038/0.080  profondita=26.1  (19 s)
+  foglia>= 10  variabili=11  log_loss=1.1769  brier=0.6400  err_punti=0.045/0.108  profondita=26.4  (28 s)
+  foglia>= 20  variabili= 2  log_loss=1.1812  brier=0.6415  err_punti=0.034/0.101  profondita=21.3  (8 s)
+  foglia>= 20  variabili= 3  log_loss=1.1780  brier=0.6403  err_punti=0.030/0.104  profondita=22.0  (10 s)
+  foglia>= 20  variabili= 5  log_loss=1.1762  brier=0.6397  err_punti=0.031/0.061  profondita=22.0  (13 s)
+  foglia>= 20  variabili= 7  log_loss=1.1754  brier=0.6394  err_punti=0.033/0.074  profondita=22.1  (17 s)
+  foglia>= 20  variabili=11  log_loss=1.1760  brier=0.6397  err_punti=0.035/0.059  profondita=22.2  (24 s)
+  foglia>= 40  variabili= 2  log_loss=1.1862  brier=0.6434  err_punti=0.039/0.127  profondita=18.0  (7 s)
+  foglia>= 40  variabili= 3  log_loss=1.1823  brier=0.6418  err_punti=0.029/0.106  profondita=17.6  (9 s)
+  foglia>= 40  variabili= 5  log_loss=1.1787  brier=0.6404  err_punti=0.033/0.077  profondita=17.5  (12 s)
+  foglia>= 40  variabili= 7  log_loss=1.1781  brier=0.6401  err_punti=0.027/0.065  profondita=17.6  (15 s)
+  foglia>= 40  variabili=11  log_loss=1.1785  brier=0.6405  err_punti=0.029/0.064  profondita=18.1  (21 s)
+  foglia>= 80  variabili= 2  log_loss=1.1936  brier=0.6464  err_punti=0.042/0.153  profondita=14.2  (7 s)
+  foglia>= 80  variabili= 3  log_loss=1.1892  brier=0.6444  err_punti=0.036/0.114  profondita=14.2  (19 s)
+  foglia>= 80  variabili= 5  log_loss=1.1849  brier=0.6426  err_punti=0.032/0.086  profondita=14.7  (26 s)
+  foglia>= 80  variabili= 7  log_loss=1.1834  brier=0.6419  err_punti=0.027/0.081  profondita=13.8  (33 s)
+  foglia>= 80  variabili=11  log_loss=1.1836  brier=0.6421  err_punti=0.022/0.065  profondita=14.5  (47 s)
+  foglia>=160  variabili= 2  log_loss=1.2020  brier=0.6496  err_punti=0.047/0.167  profondita=11.2  (16 s)
+  foglia>=160  variabili= 3  log_loss=1.1970  brier=0.6474  err_punti=0.034/0.129  profondita=11.3  (19 s)
+  foglia>=160  variabili= 5  log_loss=1.1926  brier=0.6454  err_punti=0.039/0.088  profondita=10.9  (23 s)
+  foglia>=160  variabili= 7  log_loss=1.1912  brier=0.6447  err_punti=0.031/0.068  profondita=11.1  (28 s)
+  foglia>=160  variabili=11  log_loss=1.1905  brier=0.6444  err_punti=0.028/0.076  profondita=11.1  (39 s)
+
+Regressione logistica: 16 combinazioni
+  C=0.01   nodi= 3  log_loss=1.2092  brier=0.6517  err_punti=0.040/0.088
+  C=0.01   nodi= 5  log_loss=1.2056  brier=0.6505  err_punti=0.042/0.111
+  C=0.01   nodi= 8  log_loss=1.2031  brier=0.6496  err_punti=0.042/0.080
+  C=0.01   nodi=12  log_loss=1.2035  brier=0.6497  err_punti=0.036/0.086
+  C=0.1    nodi= 3  log_loss=1.2067  brier=0.6505  err_punti=0.044/0.093
+  C=0.1    nodi= 5  log_loss=1.2043  brier=0.6499  err_punti=0.041/0.105
+  C=0.1    nodi= 8  log_loss=1.2041  brier=0.6497  err_punti=0.039/0.090
+  C=0.1    nodi=12  log_loss=1.2041  brier=0.6498  err_punti=0.038/0.100
+  C=1.0    nodi= 3  log_loss=1.2063  brier=0.6501  err_punti=0.044/0.093
+  C=1.0    nodi= 5  log_loss=1.2040  brier=0.6497  err_punti=0.041/0.091
+  C=1.0    nodi= 8  log_loss=1.2048  brier=0.6498  err_punti=0.042/0.092
+  C=1.0    nodi=12  log_loss=1.2046  brier=0.6499  err_punti=0.037/0.093
+  C=10.0   nodi= 3  log_loss=1.2064  brier=0.6501  err_punti=0.043/0.094
+  C=10.0   nodi= 5  log_loss=1.2039  brier=0.6496  err_punti=0.040/0.096
+  C=10.0   nodi= 8  log_loss=1.2052  brier=0.6499  err_punti=0.041/0.091
+  C=10.0   nodi=12  log_loss=1.2049  brier=0.6500  err_punti=0.035/0.101
+
+============================================================
+RANDOM FOREST: log-loss per combinazione (righe: tiri per foglia, colonne: variabili)
+============================================================
+max_features          2       3       5       7       11
+min_samples_leaf                                        
+5                 1.1776  1.1766  1.1761  1.1778  1.1787
+10                1.1784  1.1757  1.1744  1.1760  1.1769
+20                1.1812  1.1780  1.1762  1.1754  1.1760
+40                1.1862  1.1823  1.1787  1.1781  1.1785
+80                1.1936  1.1892  1.1849  1.1834  1.1836
+160               1.2020  1.1970  1.1926  1.1912  1.1905
+
+RANDOM FOREST: errore medio di calibrazione dei punti tra i decili
+max_features         2      3      5      7      11
+min_samples_leaf                                   
+5                 0.038  0.038  0.039  0.045  0.051
+10                0.034  0.034  0.037  0.038  0.045
+20                0.034  0.030  0.031  0.033  0.035
+40                0.039  0.029  0.033  0.027  0.029
+80                0.042  0.036  0.032  0.027  0.022
+160               0.047  0.034  0.039  0.031  0.028
+
+Tutte, ordinate per log-loss (decili: previsto/osservato):
+ min_samples_leaf  max_features  log_loss  brier  err_punti_medio  err_punti_max decile_basso decile_alto  profondita_media
+               10             5    1.1744 0.6391           0.0373         0.0662  0.831/0.897 1.706/1.723             26.00
+               20             7    1.1754 0.6394           0.0326         0.0740  0.839/0.882 1.703/1.729             22.10
+               10             3    1.1757 0.6396           0.0344         0.0555  0.848/0.878 1.678/1.722             26.32
+               20            11    1.1760 0.6397           0.0349         0.0586  0.829/0.888 1.717/1.719             22.24
+               10             7    1.1760 0.6397           0.0380         0.0800  0.824/0.876 1.720/1.712             26.08
+                5             5    1.1761 0.6397           0.0387         0.0884  0.818/0.907 1.720/1.703             30.46
+               20             5    1.1762 0.6397           0.0313         0.0614  0.850/0.869 1.689/1.730             22.04
+                5             3    1.1766 0.6400           0.0382         0.0769  0.833/0.887 1.696/1.703             31.06
+               10            11    1.1769 0.6400           0.0450         0.1084  0.813/0.885 1.731/1.706             26.36
+                5             2    1.1776 0.6406           0.0376         0.0719  0.849/0.883 1.670/1.707             30.90
+                5             7    1.1778 0.6408           0.0448         0.0906  0.808/0.899 1.732/1.709             29.62
+               20             3    1.1780 0.6403           0.0299         0.1037  0.865/0.883 1.656/1.720             21.98
+               40             7    1.1781 0.6401           0.0275         0.0647  0.857/0.869 1.681/1.731             17.58
+               10             2    1.1784 0.6407           0.0340         0.0723  0.864/0.899 1.649/1.719             26.16
+               40            11    1.1785 0.6405           0.0288         0.0640  0.845/0.865 1.698/1.713             18.12
+                5            11    1.1787 0.6411           0.0511         0.1130  0.798/0.911 1.742/1.701             31.20
+               40             5    1.1787 0.6404           0.0334         0.0765  0.865/0.869 1.662/1.739             17.50
+               20             2    1.1812 0.6415           0.0340         0.1008  0.880/0.883 1.620/1.721             21.34
+               40             3    1.1823 0.6418           0.0285         0.1061  0.880/0.874 1.626/1.732             17.58
+               80             7    1.1834 0.6419           0.0269         0.0809  0.873/0.864 1.648/1.716             13.82
+               80            11    1.1836 0.6421           0.0219         0.0653  0.862/0.872 1.667/1.713             14.54
+               80             5    1.1849 0.6426           0.0319         0.0863  0.880/0.875 1.630/1.709             14.68
+               40             2    1.1862 0.6434           0.0393         0.1271  0.894/0.873 1.589/1.716             18.02
+               80             3    1.1892 0.6444           0.0360         0.1138  0.895/0.870 1.592/1.706             14.16
+              160            11    1.1905 0.6444           0.0280         0.0759  0.877/0.856 1.643/1.689             11.12
+              160             7    1.1912 0.6447           0.0315         0.0678  0.888/0.857 1.620/1.687             11.10
+              160             5    1.1926 0.6454           0.0393         0.0882  0.897/0.874 1.598/1.686             10.92
+               80             2    1.1936 0.6464           0.0418         0.1526  0.910/0.883 1.550/1.702             14.24
+              160             3    1.1970 0.6474           0.0339         0.1285  0.910/0.865 1.556/1.685             11.28
+              160             2    1.2020 0.6496           0.0470         0.1674  0.922/0.878 1.512/1.680             11.20
+
+============================================================
+REGRESSIONE LOGISTICA: log-loss (righe: C, colonne: nodi)
+============================================================
+n_knots      3       5       8       12
+C                                      
+0.01     1.2092  1.2056  1.2031  1.2035
+0.10     1.2067  1.2043  1.2041  1.2041
+1.00     1.2063  1.2040  1.2048  1.2046
+10.00    1.2064  1.2039  1.2052  1.2049
+
+Tutte, ordinate per log-loss (decili: previsto/osservato):
+    C  n_knots  log_loss  brier  err_punti_medio  err_punti_max decile_basso decile_alto
+ 0.01        8    1.2031 0.6496           0.0416         0.0803  0.843/0.924 1.597/1.644
+ 0.01       12    1.2035 0.6497           0.0361         0.0858  0.842/0.928 1.604/1.636
+10.00        5    1.2039 0.6496           0.0403         0.0958  0.842/0.932 1.611/1.662
+ 1.00        5    1.2040 0.6497           0.0406         0.0911  0.842/0.931 1.608/1.658
+ 0.10       12    1.2041 0.6498           0.0377         0.0997  0.834/0.933 1.619/1.638
+ 0.10        8    1.2041 0.6497           0.0394         0.0902  0.836/0.926 1.613/1.642
+ 0.10        5    1.2043 0.6499           0.0415         0.1049  0.842/0.933 1.604/1.649
+ 1.00       12    1.2046 0.6499           0.0373         0.0932  0.832/0.926 1.622/1.637
+ 1.00        8    1.2048 0.6498           0.0424         0.0921  0.835/0.927 1.617/1.635
+10.00       12    1.2049 0.6500           0.0352         0.1015  0.833/0.934 1.622/1.636
+10.00        8    1.2052 0.6499           0.0412         0.0914  0.835/0.926 1.618/1.636
+ 0.01        5    1.2056 0.6505           0.0419         0.1108  0.846/0.926 1.587/1.649
+ 1.00        3    1.2063 0.6501           0.0439         0.0934  0.839/0.928 1.603/1.670
+10.00        3    1.2064 0.6501           0.0431         0.0941  0.839/0.933 1.603/1.670
+ 0.10        3    1.2067 0.6505           0.0436         0.0930  0.841/0.934 1.597/1.674
+ 0.01        3    1.2092 0.6517           0.0400         0.0884  0.844/0.923 1.581/1.649
+
+File scritti in results\phase2/

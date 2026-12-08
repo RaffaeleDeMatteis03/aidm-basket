@@ -1,0 +1,73 @@
+========================================================================
+VARIABILI DEI GIOCATORI NEL MODELLO DEL TIRO (foresta, 5 gruppi di partite)
+========================================================================
+Tiri: 17,041   partite: 100
+Foresta: 400 alberi, parametri di shot_model.FOREST_PARAMS
+  M0       variabili 15  log-loss 1.1786  AUC canestro 0.614  err R 0.031  (17 s)
+  M1       variabili 16  log-loss 1.1774  AUC canestro 0.621  err R 0.032  (17 s)
+  M1-own   variabili 16  log-loss 1.1791  AUC canestro 0.616  err R 0.036  (17 s)
+  M1-full  variabili 16  log-loss 1.1764  AUC canestro 0.627  err R 0.032  (17 s)
+  M2       variabili 17  log-loss 1.1761  AUC canestro 0.621  err R 0.032  (16 s)
+  M3       variabili 20  log-loss 1.1761  AUC canestro 0.621  err R 0.031  (15 s)
+  M4-k3    variabili 26  log-loss 1.1768  AUC canestro 0.622  err R 0.028  (14 s)
+  M4-k4    variabili 28  log-loss 1.1775  AUC canestro 0.621  err R 0.030  (13 s)
+  M4-k5    variabili 30  log-loss 1.1782  AUC canestro 0.621  err R 0.030  (13 s)
+  M4-k6    variabili 32  log-loss 1.1790  AUC canestro 0.621  err R 0.029  (13 s)
+  M4-pos   variabili 26  log-loss 1.1768  AUC canestro 0.621  err R 0.028  (14 s)
+
+========================================================================
+RISULTATI (fuori campione per partita)
+========================================================================
+modello  n_variabili  log_loss  brier  AUC_canestro  AUC_fallo  AUC_oreb_errori  err_R decile_basso decile_alto
+     M0           15    1.1786 0.6414        0.6143     0.8111           0.6557 0.0312    0.85/0.93   1.69/1.71
+     M1           16    1.1774 0.6400        0.6214     0.8106           0.6549 0.0322    0.85/0.88   1.69/1.73
+ M1-own           16    1.1791 0.6415        0.6157     0.8106           0.6523 0.0358    0.86/0.90   1.69/1.72
+M1-full           16    1.1764 0.6391        0.6269     0.8099           0.6539 0.0319    0.84/0.84   1.69/1.74
+     M2           17    1.1761 0.6396        0.6212     0.8129           0.6557 0.0323    0.85/0.87   1.69/1.72
+     M3           20    1.1761 0.6395        0.6213     0.8136           0.6568 0.0310    0.86/0.88   1.68/1.73
+  M4-k3           26    1.1768 0.6398        0.6221     0.8144           0.6585 0.0276    0.87/0.87   1.66/1.73
+  M4-k4           28    1.1775 0.6402        0.6206     0.8149           0.6589 0.0303    0.87/0.89   1.65/1.73
+  M4-k5           30    1.1782 0.6404        0.6208     0.8138           0.6592 0.0298    0.87/0.89   1.65/1.73
+  M4-k6           32    1.1790 0.6408        0.6206     0.8132           0.6590 0.0291    0.87/0.90   1.64/1.73
+ M4-pos           26    1.1768 0.6398        0.6211     0.8138           0.6598 0.0278    0.87/0.89   1.66/1.74
+
+Differenza di log-loss per tiro (negativa = meglio), intervallo bootstrap al 95% sulle partite:
+modello rispetto_a              vs_precedente                      vs_M0
+     M0                                                                 
+     M1         M0 -0.0013 [-0.0026, +0.0001] -0.0013 [-0.0026, +0.0001]
+ M1-own         M1 +0.0017 [+0.0004, +0.0030] +0.0004 [-0.0005, +0.0014]
+M1-full         M1 -0.0010 [-0.0019, -0.0002] -0.0023 [-0.0039, -0.0008]
+     M2         M1 -0.0013 [-0.0021, -0.0006] -0.0025 [-0.0040, -0.0012]
+     M3         M2 +0.0000 [-0.0009, +0.0010] -0.0025 [-0.0040, -0.0011]
+  M4-k3         M3 +0.0006 [-0.0002, +0.0014] -0.0019 [-0.0035, -0.0003]
+  M4-k4         M3 +0.0014 [+0.0007, +0.0022] -0.0011 [-0.0027, +0.0004]
+  M4-k5         M3 +0.0021 [+0.0013, +0.0029] -0.0004 [-0.0021, +0.0012]
+  M4-k6         M3 +0.0028 [+0.0021, +0.0035] +0.0003 [-0.0014, +0.0019]
+ M4-pos         M3 +0.0007 [+0.0001, +0.0014] -0.0018 [-0.0035, -0.0003]
+(err_R = scarto medio |previsto - osservato| dei punti attesi R tra i decili; decili: previsto/osservato)
+
+Importanza delle variabili (M4-k4, diminuzione media dell'impurita'; le variabili 0/1 dei ruoli sono sommate):
+   dist_basket                0.122
+   def_dist1                  0.096
+   shooter_p_zone             0.091
+   handler_speed              0.075
+   def_dist2                  0.072
+   shot_clock_clean           0.071
+   off_best_dist_rim          0.058
+   reb_edge                   0.055
+   angle                      0.052
+   mate_open_best             0.051
+   n_def_closer_to_basket     0.051
+   mate_open_mean             0.049
+   height_diff                0.025
+   shooter_height             0.023
+   touch_sec                  0.023
+   def_height                 0.021
+   n_def_near_rim             0.016
+   sh_role_k4                 0.016
+   df_role_k4                 0.014
+   three_zone                 0.011
+   n_off_near_rim             0.008
+   mate_open_none             0.000
+
+Scritti results\players\ablation.csv, results\players\ablation_logloss_per_shot.csv, results\players\importance.csv

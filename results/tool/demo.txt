@@ -1,0 +1,126 @@
+Caricato results\tool\tool_model.joblib: 17,041 tiri, FT% 0.771, V_oreb 1.040, soglie (25, 12), banda di indifferenza 0.05
+
+=== Controllo su stati veri a caso (strumento contro catena) ===
+stati: 2,000; stesso cluster della catena: 100.0% (deve essere ~100%)
+tiro disponibile anche per lo strumento: 99.6% (deve essere ~100%)
+R strumento contro R della catena (fuori campione): correlazione 0.934, differenza media -0.004 (lo strumento usa tutte le partite)
+   solo sui tiri presi davvero (380): differenza media -0.003 (questi tiri la foresta li ha visti: una differenza grande vorrebbe dire che li ha imparati a memoria)
+propensione strumento contro catena: correlazione 0.994
+consigli: tiro inusuale: aspetta 47.0%, aspetta 22.2%, tira 19.2%, indifferente 11.2%, tiro non disponibile 0.4%
+
+=== Controllo: variabili ricalcolate dalle posizioni (come nell'app) ===
+   has_ball                 uguale nel 100.0% degli stati
+                            (diversi: 0 su 0 sono istanti di tiro con la palla gia' partita: nella catena il tiro li' e' disponibile per definizione)
+   frontcourt               uguale nel 100.0% degli stati
+   dist_basket              uguale nel 100.0% degli stati
+   angle                    uguale nel 100.0% degli stati
+   three_zone               uguale nel  99.3% degli stati
+   def_dist1                uguale nel 100.0% degli stati
+   def_dist2                uguale nel 100.0% degli stati
+   n_def_closer_to_basket   uguale nel 100.0% degli stati
+   mate_open_best           uguale nel 100.0% degli stati
+   mate_open_mean           uguale nel 100.0% degli stati
+   (three_zone diverso: 14 su 388 istanti di tiro, dove il dataset usa il valore ufficiale; 0 negli altri stati)
+   R dalle posizioni contro R dalle variabili del dataset: differenza assoluta media 0.0023; stesso consiglio nel 99.5% degli stati
+
+=== Esempi ===
+
+-- Tiro netto (azione 0021500365_0006, 17 s sul cronometro; il giocatore ha tirato; l'azione finisce: shot_made, 2 punti)
+   distanza 1.4 ft, difensore a 8.4 ft, compagno piu' libero a 13.4 ft, palla da 2 s, portatore Joffrey Lauvergne, abilita' nella zona 0.624 (giocatore della stagione)
+   esiti: canestro 0.93, canestro+fallo 0.01, fallo 0.02, errore con rimb. off. 0.02; punti dai falli 0.04
+   R = 1.946 (catena, fuori campione: 1.918), C = 1.212 (cluster 5), propensione 0.949
+   situazione piu' insolita del 95% dei momenti veri (ok)
+   -> TIRA: R = 1.95 supera la soglia C = 1.21
+
+-- Tiro netto (azione 0021500628_0224, 10 s sul cronometro; il giocatore non ha tirato; l'azione finisce: foul, 2 punti)
+   distanza 14.4 ft, difensore a 12.1 ft, compagno piu' libero a 2.7 ft, palla da 1 s, portatore Devin Booker, abilita' nella zona 0.389 (giocatore della stagione)
+   esiti: canestro 0.10, canestro+fallo 0.36, fallo 0.41, errore con rimb. off. 0.05; punti dai falli 0.90
+   R = 1.862 (catena, fuori campione: 1.856), C = 1.131 (cluster 7), propensione 0.261
+   situazione piu' insolita del 88% dei momenti veri (ok)
+   -> TIRA: R = 1.86 supera la soglia C = 1.13
+
+-- Attesa netta (azione 0021500345_0057, 7 s sul cronometro; il giocatore ha tirato; l'azione finisce: shot_missed, 0 punti)
+   distanza 21.5 ft, difensore a 7.0 ft, compagno piu' libero a 12.2 ft, palla da 3 s, portatore Kelly Olynyk, abilita' nella zona 0.329 (giocatore della stagione)
+   esiti: canestro 0.26, canestro+fallo 0.00, fallo 0.01, errore con rimb. off. 0.10; punti dai falli 0.01
+   R = 0.642 (catena, fuori campione: 0.773), C = 1.096 (cluster 2), propensione 0.450
+   situazione piu' insolita del 21% dei momenti veri (ok)
+   -> ASPETTA: R = 0.64 sotto la soglia C = 1.10
+
+-- Attesa netta (azione 0021500131_0185, 15 s sul cronometro; il giocatore non ha tirato; l'azione finisce: turnover, 0 punti)
+   distanza 13.1 ft, difensore a 3.4 ft, compagno piu' libero a 8.7 ft, palla da 4 s, portatore Bismack Biyombo, abilita' nella zona 0.382 (giocatore della stagione)
+   esiti: canestro 0.27, canestro+fallo 0.01, fallo 0.04, errore con rimb. off. 0.08; punti dai falli 0.07
+   R = 0.710 (catena, fuori campione: 0.747), C = 1.147 (cluster 7), propensione 0.106
+   situazione piu' insolita del 61% dei momenti veri (ok)
+   -> ASPETTA: R = 0.71 sotto la soglia C = 1.15
+
+-- Decisione al limite (azione 0021500034_0001, 7 s sul cronometro; il giocatore non ha tirato; l'azione finisce: turnover, 0 punti)
+   distanza 19.5 ft, difensore a 4.9 ft, compagno piu' libero a 17.6 ft, palla da 6 s, portatore Jose Calderon, abilita' nella zona 0.435 (giocatore della stagione)
+   esiti: canestro 0.46, canestro+fallo 0.00, fallo 0.02, errore con rimb. off. 0.14; punti dai falli 0.03
+   R = 1.097 (catena, fuori campione: 1.027), C = 1.096 (cluster 2), propensione 0.337
+   situazione piu' insolita del 66% dei momenti veri (ok)
+   -> INDIFFERENTE: |R - C| = 0.001 < 0.05: entro il rumore del modello
+
+-- Decisione al limite (azione 0021500378_0209, 8 s sul cronometro; il giocatore non ha tirato; l'azione finisce: shot_missed, 0 punti)
+   distanza 25.5 ft (da 3), difensore a 4.1 ft, compagno piu' libero a 12.2 ft, palla da 1 s, portatore Meyers Leonard, abilita' nella zona 0.364 (giocatore della stagione)
+   esiti: canestro 0.32, canestro+fallo 0.00, fallo 0.01, errore con rimb. off. 0.11; punti dai falli 0.02
+   R = 1.094 (catena, fuori campione: 1.096), C = 1.095 (cluster 11), propensione 0.543
+   situazione piu' insolita del 28% dei momenti veri (ok)
+   -> INDIFFERENTE: |R - C| = 0.001 < 0.05: entro il rumore del modello
+
+-- Decisione al limite (azione 0021500365_0115, 12 s sul cronometro; il giocatore ha tirato; l'azione finisce: shot_made, 2 punti)
+   distanza 5.5 ft, difensore a 2.0 ft, compagno piu' libero a 20.5 ft, palla da 2 s, portatore Kenneth Faried, abilita' nella zona 0.406 (giocatore della stagione)
+   esiti: canestro 0.34, canestro+fallo 0.04, fallo 0.19, errore con rimb. off. 0.07; punti dai falli 0.32
+   R = 1.148 (catena, fuori campione: 1.065), C = 1.150 (cluster 7), propensione 0.421
+   situazione piu' insolita del 69% dei momenti veri (ok)
+   -> INDIFFERENTE: |R - C| = 0.001 < 0.05: entro il rumore del modello
+
+-- Fallo cercato (difensore addosso, alta probabilita' di fallo) (azione 0021500618_0039, 19 s sul cronometro; il giocatore ha tirato; l'azione finisce: foul, 2 punti)
+   distanza 4.9 ft, difensore a 1.7 ft, compagno piu' libero a 18.4 ft, palla da 5 s, portatore Zach Randolph, abilita' nella zona 0.597 (giocatore della stagione)
+   esiti: canestro 0.24, canestro+fallo 0.06, fallo 0.32, errore con rimb. off. 0.12; punti dai falli 0.54
+   R = 1.257 (catena, fuori campione: 1.199), C = 1.206 (cluster 5), propensione 0.485
+   situazione piu' insolita del 61% dei momenti veri (ok)
+   -> TIRA: R = 1.26 supera la soglia C = 1.21
+
+-- Fallo cercato (difensore addosso, alta probabilita' di fallo) (azione 0021500642_0113, 16 s sul cronometro; il giocatore ha tirato; l'azione finisce: shot_made, 2 punti)
+   distanza 5.2 ft, difensore a 1.5 ft, compagno piu' libero a 19.2 ft, palla da 2 s, portatore Kenneth Faried, abilita' nella zona 0.621 (giocatore della stagione)
+   esiti: canestro 0.32, canestro+fallo 0.07, fallo 0.25, errore con rimb. off. 0.08; punti dai falli 0.43
+   R = 1.285 (catena, fuori campione: 1.182), C = 1.197 (cluster 5), propensione 0.479
+   situazione piu' insolita del 83% dei momenti veri (ok)
+   -> TIRA: R = 1.29 supera la soglia C = 1.20
+
+-- Fallo cercato (difensore addosso, alta probabilita' di fallo) (azione 0021500213_0156, 18 s sul cronometro; il giocatore ha tirato; l'azione finisce: shot_made, 2 punti)
+   distanza 2.0 ft, difensore a 0.3 ft, compagno piu' libero a 9.0 ft, palla da 6 s, portatore Damian Lillard, abilita' nella zona 0.536 (giocatore della stagione)
+   esiti: canestro 0.28, canestro+fallo 0.10, fallo 0.20, errore con rimb. off. 0.14; punti dai falli 0.39
+   R = 1.306 (catena, fuori campione: 1.210), C = 1.218 (cluster 5), propensione 0.858
+   situazione piu' insolita del 93% dei momenti veri (ok)
+   -> TIRA: R = 1.31 supera la soglia C = 1.22
+
+-- Tiro inusuale (propensione < 5%) (azione 0021500337_0088, 15 s sul cronometro; il giocatore non ha tirato; l'azione finisce: shot_missed, 0 punti)
+   distanza 26.3 ft (da 3), difensore a 6.2 ft, compagno piu' libero a 11.5 ft, palla da 9 s, portatore Khris Middleton, abilita' nella zona 0.378 (giocatore della stagione)
+   esiti: canestro 0.46, canestro+fallo 0.00, fallo 0.02, errore con rimb. off. 0.19; punti dai falli 0.05
+   R = 1.646 (catena, fuori campione: 1.634), C = 1.148 (cluster 11), propensione 0.003
+   situazione piu' insolita del 69% dei momenti veri (ok)
+   -> TIRO INUSUALE: ASPETTA: i giocatori tirano qui meno del 5% delle volte: R non e' verificabile
+
+-- Tiro inusuale (propensione < 5%) (azione 0021500342_0089, 15 s sul cronometro; il giocatore non ha tirato; l'azione finisce: shot_missed, 0 punti)
+   distanza 25.7 ft (da 3), difensore a 5.9 ft, compagno piu' libero a 5.0 ft, palla da 3 s, portatore Kawhi Leonard, abilita' nella zona 0.399 (giocatore della stagione)
+   esiti: canestro 0.49, canestro+fallo 0.00, fallo 0.01, errore con rimb. off. 0.12; punti dai falli 0.01
+   R = 1.619 (catena, fuori campione: 1.440), C = 1.146 (cluster 2), propensione 0.045
+   situazione piu' insolita del 43% dei momenti veri (ok)
+   -> TIRO INUSUALE: ASPETTA: i giocatori tirano qui meno del 5% delle volte: R non e' verificabile
+
+=== Un esempio tipico per ogni cluster (il momento vero piu' vicino al centro) ===
+  cluster  5: azione 0021500435_0047,  6 s, palla a x   8.8 y 25.3, portatore Dion Waiters, distanza dal centro 0.656 (mediana del cluster 1.209); consiglio dello strumento: aspetta
+  cluster  7: azione 0021500289_0125, 17 s, palla a x  14.9 y 25.8, portatore Danilo Gallinari, distanza dal centro 0.735 (mediana del cluster 1.379); consiglio dello strumento: tiro inusuale: aspetta
+  cluster  6: azione 0021500459_0120, 13 s, palla a x  13.7 y 25.2, portatore Jeff Teague, distanza dal centro 0.392 (mediana del cluster 2.158); consiglio dello strumento: tiro non disponibile
+  cluster 11: azione 0021500255_0134, 18 s, palla a x  26.2 y 37.6, portatore Dwyane Wade, distanza dal centro 0.353 (mediana del cluster 1.177); consiglio dello strumento: tiro inusuale: aspetta
+  cluster  2: azione 0021500466_0041, 14 s, palla a x  24.3 y 12.1, portatore Mirza Teletovic, distanza dal centro 0.369 (mediana del cluster 1.184); consiglio dello strumento: tira
+  cluster  8: azione 0021500290_0093,  9 s, palla a x  39.0 y 25.2, portatore Klay Thompson, distanza dal centro 0.135 (mediana del cluster 1.202); consiglio dello strumento: tiro non disponibile
+  cluster  9: azione 0021500112_0141, 11 s, palla a x  28.7 y 25.7, portatore Ish Smith, distanza dal centro 0.427 (mediana del cluster 1.798); consiglio dello strumento: tiro non disponibile
+  cluster  0: azione 0021500187_0153, 21 s, palla a x  57.2 y 24.3, portatore Taj Gibson, distanza dal centro 1.239 (mediana del cluster 2.710); consiglio dello strumento: tiro non disponibile
+  cluster 10: azione 0021500414_0015, 23 s, palla a x  59.0 y 24.1, portatore Jarrett Jack, distanza dal centro 0.143 (mediana del cluster 1.666); consiglio dello strumento: tiro non disponibile
+  cluster  1: azione 0021500312_0146, 21 s, palla a x  74.1 y 24.6, portatore Ish Smith, distanza dal centro 0.306 (mediana del cluster 1.616); consiglio dello strumento: tiro non disponibile
+  cluster  3: azione 0021500213_0006, 22 s, palla a x  78.7 y 23.6, portatore Nikola Mirotic, distanza dal centro 0.643 (mediana del cluster 1.672); consiglio dello strumento: tiro non disponibile
+  cluster  4: azione 0021500104_0020, 21 s, palla a x  76.2 y 26.3, portatore Reggie Jackson, distanza dal centro 1.248 (mediana del cluster 2.214); consiglio dello strumento: tiro non disponibile
+
+Scritto results\tool\examples.json: 24 esempi scelti (tra cui 12 tipi di situazione) + 300 situazioni a caso; con l'esito vero dell'azione: 324 su 324 (devono essere tutti)

@@ -1,0 +1,72 @@
+
+========================================================================
+1. Ingressi
+========================================================================
+Stati di decisione: 223,048  partite: 100  (celle k = 12, alpha = 20, vincolo di propensione 0.05)
+Variabili di abilita' (9, in deviazioni standard): hnd_p3, mates_p3_mean, mates_p3_max, hnd_ast, mates_ast_max, hnd_prim, hnd_pmid, mates_prim_mean, mates_pmid_mean
+Soglie e delta dalle altre partite (5 gruppi)...
+  gruppo 1 fatto
+  gruppo 2 fatto
+  gruppo 3 fatto
+  gruppo 4 fatto
+  gruppo 5 fatto
+
+========================================================================
+2. Quanto vale delta (punti di soglia in piu' per il quintetto in campo)
+========================================================================
+Coefficienti per +1 deviazione standard, stimati in ognuno dei 5 gruppi (stabilita'):
+                 gruppo 1  gruppo 2  gruppo 3  gruppo 4  gruppo 5
+hnd_p3             0.0122    0.0160    0.0104    0.0093    0.0075
+mates_p3_mean      0.0305    0.0268    0.0119    0.0289    0.0029
+mates_p3_max      -0.0016   -0.0060    0.0115   -0.0040    0.0238
+hnd_ast            0.0146    0.0219    0.0157    0.0198    0.0143
+mates_ast_max     -0.0014    0.0010    0.0012    0.0028   -0.0036
+hnd_prim           0.0002    0.0025    0.0017   -0.0005   -0.0003
+hnd_pmid           0.0178    0.0160    0.0174    0.0215    0.0149
+mates_prim_mean   -0.0193   -0.0179   -0.0266   -0.0228   -0.0222
+mates_pmid_mean    0.0226    0.0186    0.0263    0.0223    0.0202
+
+delta su tutti gli stati: media +0.0000, deviazione standard 0.0485
+percentili 5/25/50/75/95%: -0.0784  -0.0342  -0.0004  +0.0310  +0.0845
+Per confronto: soglia media C_ott 1.142; differenza tipica |R - C_ott| negli stati con tiro ammesso 0.133 (mediana)
+
+========================================================================
+3. Quante decisioni cambiano (stati con tiro ammesso)
+========================================================================
+con delta    aspetta   tira
+senza delta                
+aspetta        26127   2053
+tira            1676  20723
+
+Stati con tiro ammesso: 50,579; consiglio diverso nel 7.4%
+Il modello dice tira: senza delta 44.3%, con delta 45.0%
+I giocatori seguono il consiglio: senza delta 62.9%, con delta 62.4%
+
+========================================================================
+4. Il giudice dei punti reali (strati A di E5: fascia di secondi x quinto di propensione)
+========================================================================
+   tira (senza delta)        +0.2229 [+0.1939; +0.2544]
+   aspetta (senza delta)     +0.0157 [-0.0152; +0.0457]
+   DdD senza delta           +0.2072 [+0.1692; +0.2466]
+   tira (con delta)          +0.2318 [+0.2009; +0.2632]
+   aspetta (con delta)       +0.0081 [-0.0248; +0.0384]
+   DdD con delta             +0.2237 [+0.1825; +0.2660]
+   DdD con - senza delta     +0.0165 [-0.0034; +0.0385]
+
+Regola: la correzione e' confermata dai punti reali se 'DdD con - senza delta' ha
+l'intervallo tutto sopra 0 -> i punti reali NON distinguono i due consigli
+
+========================================================================
+5. Dove il consiglio cambia: tirare rende piu' o meno che aspettare? (punti reali)
+========================================================================
+Effetto = punti(tiro) - punti(attesa) tra stati simili (strati A), solo negli stati indicati.
+                                    n  tiri veri  tiro - attesa   IC lo   IC hi
+stati                                                                          
+da tira ad aspetta (delta > 0)   1676        576         0.0761 -0.0356  0.1854
+da aspetta a tira (delta < 0)    2053        638         0.1815  0.0838  0.2751
+tira in entrambi                20723       9824         0.2352  0.2029  0.2694
+aspetta in entrambi             26127       6117         0.0014 -0.0298  0.0340
+Se delta e' giusto: dove passa ad 'aspetta' tirare rende meno che dove resta 'tira';
+dove passa a 'tira' rende piu' che dove resta 'aspetta'.
+
+Scritti results\blockB\e7_skill_decision.csv, e7_skill_decision_changed.csv, e7_skill_decision_coef.csv  (tempo 0.2 min)
