@@ -75,7 +75,7 @@ Command Prompt. On macOS or Linux, replace `\` with `/` in paths, `copy` with
 ## Installation
 
 ```bat
-git clone https://github.com/USERNAME/aidm-basket.git
+git clone https://github.com/RaffaeleDeMatteis03/aidm-basket.git
 cd aidm-basket
 python -m venv .venv
 .venv\Scripts\activate
@@ -321,13 +321,16 @@ python src/cluster_gallery.py
 
 ### 7. Reports
 
-The reports are compiled with `pdflatex` from the `report/` folder (twice, for
-the cross-references). The figures they need are already there.
+The reports are compiled with `pdflatex` from the `report/` folder. Run it
+three times per report, so that the table of contents and the
+cross-references settle. The figures they need are already there.
 
 ```bat
 cd report
 pdflatex report.tex
 pdflatex report.tex
+pdflatex report.tex
+pdflatex technical_report.tex
 pdflatex technical_report.tex
 pdflatex technical_report.tex
 cd ..
